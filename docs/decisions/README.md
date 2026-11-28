@@ -15,5 +15,5 @@ one file each: `ADR-NNN-short-title.md`.
 | ID | Title | Status |
 |---|---|---|
 | [ADR-001](ADR-001-quality-tools.md) | Quality tools – Biome and `tsc --checkJs` | Accepted |
-| [ADR-002](ADR-002-deploy-via-portainer-webhook.md) | Deploy via the Portainer webhook | Accepted (superseded by ADR-003 once accepted) |
-| [ADR-003](ADR-003-deploy-via-arcane.md) | Deploy via Arcane | Proposed |
+| [ADR-002](ADR-002-deploy-via-portainer-webhook.md) | Deploy via the Portainer webhook | Superseded by ADR-003 |
+| [ADR-003](ADR-003-deploy-via-arcane.md) | Deploy via Arcane | Accepted |

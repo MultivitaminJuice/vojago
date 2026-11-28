@@ -4,9 +4,9 @@
 |---|---|
 | ID | ADR-003 |
 | Title | Deploy via Arcane |
-| Status | Proposed |
-| Date | 2026-11-28 (created) · accepted: – |
-| Approval | open |
+| Status | Accepted |
+| Date | 2026-11-28 (created) · accepted: 2026-11-28 |
+| Approval | given on 2026-11-28 by the project owner (in chat) |
 | Supersedes | ADR-002 |
 | Superseded by | – |
 | Related | ES-ADR-012, ES-ADR-016, ES-ADR-017, ES-ADR-008, `API-6`, `SEC-1`, LL-049 |
