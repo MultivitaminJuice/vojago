@@ -1,7 +1,7 @@
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
     <div class="gate-brand">
-      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
       <span class="nameline"><b>VOJAĜO</b><em>– Explore &amp; Track</em></span>
     </div>
     <h2 id="gate-title">Anmelden</h2>
@@ -23,7 +23,7 @@
 <div class="gate" id="reset-gate" hidden>
   <div class="gate-card">
     <div class="gate-brand">
-      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
       <span class="nameline"><b>VOJAĜO</b><em>– Explore &amp; Track</em></span>
     </div>
     <h2>Neues Passwort setzen</h2>
@@ -42,7 +42,7 @@
     <div class="screen">
       <div class="appbar">
         <button class="brand" id="home-btn" title="Zur Live-Karte der aktuellen Reise">
-          <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
+          <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 6-3 9-3s5 3 9 3"/><path d="M3 15c3.5 0 5.5-6 9-6"/></svg></span>
           <div class="txt">
             <span class="nameline"><b>VOJAĜO</b><em>– Explore &amp; Track</em></span>
             <span class="vehline" id="vehline" role="button" tabindex="0"></span>
@@ -91,11 +91,11 @@
             </div>
 
             <div class="menu-card layers-menu" id="layers-menu" role="menu">
-              <div class="lm-row"><span class="lm-dot" style="background:var(--indigo)"></span><span class="lm-l">Übernachtungen</span><button class="switch sm" id="lc-overnight" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--accent)"></span><span class="lm-l">Orte</span><button class="switch sm" id="lc-places" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--ink-soft)"></span><span class="lm-l">Notizen</span><button class="switch sm" id="lc-notes" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--ink-faint)"></span><span class="lm-l">Kilometer</span><button class="switch sm" id="lc-km" role="switch" aria-checked="false"></button></div>
-              <div class="lm-row lm-sep"><span class="lm-dot" style="background:var(--good)"></span><span class="lm-l">Gelände</span><button class="switch sm" id="lc-terrain" role="switch" aria-checked="false"></button></div>
+              <div class="lm-row"><span class="lm-dot" style="background:var(--color-cat-night)"></span><span class="lm-l">Übernachtungen</span><button class="switch sm" id="lc-overnight" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot" style="background:var(--color-accent)"></span><span class="lm-l">Orte</span><button class="switch sm" id="lc-places" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot" style="background:var(--color-text-secondary)"></span><span class="lm-l">Notizen</span><button class="switch sm" id="lc-notes" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot" style="background:var(--color-text-muted)"></span><span class="lm-l">Kilometer</span><button class="switch sm" id="lc-km" role="switch" aria-checked="false"></button></div>
+              <div class="lm-row lm-sep"><span class="lm-dot" style="background:var(--color-success-text)"></span><span class="lm-l">Gelände</span><button class="switch sm" id="lc-terrain" role="switch" aria-checked="false"></button></div>
             </div>
 
             <div class="legend" id="legend"></div>
@@ -315,7 +315,7 @@
                 <div id="cat-list"></div>
                 <div class="swatches" id="cat-swatches"></div>
                 <div style="display:flex;gap:8px;margin-top:6px">
-                  <input id="cat-new-name" type="text" placeholder="Neue Kategorie …" style="flex:1;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px">
+                  <input id="cat-new-name" type="text" placeholder="Neue Kategorie …" style="flex:1;font:inherit;font-size:14px;color:var(--color-text);background:var(--color-bg-surface);border:1px solid var(--color-border);border-radius:11px;padding:10px 12px">
                   <button class="btn primary" id="cat-add">Hinzufügen</button>
                 </div>
                 <p class="sub" style="margin:12px 0 0">Kategorien und Fahrzeuge liegen im verbundenen Betrieb zentral, sonst auf diesem Gerät. <button class="reset-btn" id="cat-reset" style="margin:0">Auf Standard zurücksetzen</button></p>
@@ -552,14 +552,14 @@
             </div>
           </div>
           <div class="field"><label>Beschreibung</label><textarea id="ef-note"></textarea></div>
-          <div class="field"><label>Bewertung</label><div id="ef-stars" style="font-size:26px;letter-spacing:4px;color:var(--accent);cursor:pointer"></div></div>
+          <div class="field"><label>Bewertung</label><div id="ef-stars" style="font-size:26px;letter-spacing:4px;color:var(--color-accent);cursor:pointer"></div></div>
           <div class="field">
             <label>Fotos</label>
             <div class="photo-gallery" id="ef-photos"></div>
             <input type="file" accept="image/*" id="ef-photo-input" hidden>
             <button class="btn" style="width:100%" id="ef-photo-add" type="button">＋ Foto hinzufügen</button>
           </div>
-          <button class="btn" style="width:100%;color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,var(--line))" id="edit-delete">Ort löschen</button>
+          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="edit-delete">Ort löschen</button>
         </div>
         <div class="confirm-bar" id="edit-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>
@@ -581,7 +581,7 @@
             <input type="file" accept="image/*" id="note-photo-input" hidden>
             <button class="btn" style="width:100%" id="note-photo-add" type="button">＋ Foto hinzufügen</button>
           </div>
-          <button class="btn" style="width:100%;color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,var(--line))" id="note-delete">Notiz löschen</button>
+          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="note-delete">Notiz löschen</button>
         </div>
         <div class="confirm-bar" id="note-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>
@@ -600,7 +600,7 @@
           <div id="tag-blocks"></div>
           <input type="file" accept="image/*" multiple id="tag-photo-input" hidden>
           <div class="tag-status" id="tag-status" role="status"></div>
-          <button class="btn" style="width:100%;color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,var(--line))" id="tag-delete" hidden>Eintrag löschen</button>
+          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="tag-delete" hidden>Eintrag löschen</button>
         </div>
         <div class="confirm-bar" id="tag-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>

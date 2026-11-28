@@ -75,11 +75,31 @@ Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 | Detail, Overview | not assigned yet | – | – |
 | *open* | Logbuch (chapter layout per day, `src/views/journal.js`) | – | type not decided; a new type needs a project ADR |
 
+## Design tokens and status colours
+
+- Tokens: the block at the top of `src/styles.css` (`--color-*`, `--space-*`, `--radius-*`,
+  `--font-size-*`, …), named and valued as in `ES/ux-ui/design-tokens.md`. Use only these in
+  new CSS; no literal colours, sizes or spacing (`UI-4`). The old `--fs-*` scale is legacy
+  until Phase 3, step 3.
+- Project overrides (TOK-OVR-1): accent `#ae5913`; green-grey tint of `--color-bg-*`;
+  `--color-bg-backdrop` (behind the app frame, never under text); `--color-cat-night`;
+  `--color-map-*`.
+- Status colours (TOK-COL-2), decided 2026-11-28:
+
+| State | Role |
+|---|---|
+| Live, connected; vehicle inside the guard zone | `success` |
+| GPS report out of date, no position known | `warning` |
+| Guard alarm, vehicle outside the guard zone | `danger` |
+| Guard armed | `info` |
+| Guard off | `neutral` |
+
 ## Exceptions to the standards
 
 | Rule | Exception | Source |
 |---|---|---|
 | `TOK-COL-3` [C] | Project accent `#ae5913` with white text (`#ffffff`), the same in light and dark theme; accent only as a fill, never as text; links in text colour with underline. | `ES/ux-ui/design-tokens.md` TOK-COL-3, fixed 2026-11-27 |
+| `TOK-OVR-1` [C] | Background tokens keep the VOJ green-grey tint; `surface-2` adjusted in lightness only (light `#f0f4f2`, dark `#142a2e`) so all contrasts hold (A11Y-3). | decided 2026-11-28; values in `src/styles.css` |
 | `NAM-1` | UI texts are German; code, comments, docs and commits are English. *(This is the rule itself, listed for clarity.)* | `docs/working-principles.md`, `ES/global/coding-standards.md` |
 | ES-ADR-007 (`TYP-1`) | `tsc --checkJs` checks all files in `src/` and `api/` at once, but without `strict`, instead of file by file with `// @ts-check`. | ADR-001, accepted 2026-11-28 |
 

@@ -1146,7 +1146,7 @@ function showNotePopover(note) {
   popoverPlace = null;
   popoverNote = note;
   popover.classList.add("is-note");
-  $("#pop-swatch").style.background = "var(--ink-faint)";
+  $("#pop-swatch").style.background = "var(--color-text-muted)";
   $("#pop-title").textContent = note.title || "Notiz";
   $("#pop-cat").textContent = note.weather ? weatherLine(note.weather) : "";
   $("#pop-note").textContent = note.text;
@@ -1208,10 +1208,10 @@ function renderStatusPill() {
   const gpsAlter = Date.now() - Date.parse(state.livePosition?.at || "");
   const frisch = Number.isFinite(gpsAlter) && gpsAlter <= 5 * 60 * 1000;
   pill.querySelector(".dot").style.background = state.config.demo
-    ? "var(--warn)"
+    ? "var(--color-warning-text)"
     : frisch
-      ? "var(--good)"
-      : "var(--warn)";
+      ? "var(--color-success-text)"
+      : "var(--color-warning-text)";
   pill.title = state.config.demo
     ? state.account
       ? `Angemeldet als ${state.account.username} — es werden aber Beispieldaten gezeigt`

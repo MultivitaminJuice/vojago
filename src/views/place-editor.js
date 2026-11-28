@@ -129,7 +129,7 @@ export function openPlaceEditor(place) {
   render($("#ef-meta"), [
     el("span", { text: (place.isNew ? "neu · " : "") + tripName }),
     km != null
-      ? el("span", { text: `${km} km ab Start`, style: { color: "var(--ink-faint)" } })
+      ? el("span", { text: `${km} km ab Start`, style: { color: "var(--color-text-muted)" } })
       : null,
   ]);
 
@@ -165,7 +165,11 @@ export function openPlaceEditor(place) {
     // enough for the rare need to paste them elsewhere.
     el("span", {
       text: `📍 ${place.address || "Position"}`,
-      style: { color: "var(--ink-soft)", cursor: "pointer", textDecoration: "underline dotted" },
+      style: {
+        color: "var(--color-text-secondary)",
+        cursor: "pointer",
+        textDecoration: "underline dotted",
+      },
       title: "Antippen, um die Koordinaten zu kopieren",
       on: { click: () => copyCoordinates(place) },
     }),

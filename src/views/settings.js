@@ -1023,13 +1023,13 @@ function showConnection(status) {
   if (!dot || !label || !sub) return;
 
   if (!status) {
-    dot.style.background = isConfigured() ? "var(--good)" : "var(--ink-faint)";
+    dot.style.background = isConfigured() ? "var(--color-success-text)" : "var(--color-text-muted)";
     label.textContent = isConfigured() ? "Angemeldet" : "Nicht angemeldet";
     sub.dataset.locked = "0";
     updateDemoHint();
     return;
   }
-  dot.style.background = status.ok ? "var(--good)" : "var(--crit)";
+  dot.style.background = status.ok ? "var(--color-success-text)" : "var(--color-danger-text)";
   label.textContent = status.ok ? "verbunden" : "Fehler";
   sub.dataset.locked = "1";
   sub.textContent = status.message;

@@ -1657,7 +1657,7 @@ export function renderTripDetail(id, handlers) {
               el("label", { text: "Zeitraum" }),
               el("div", { style: { display: "flex", gap: "8px", alignItems: "center" } }, [
                 startInput,
-                el("span", { text: "–", style: { color: "var(--ink-faint)" } }),
+                el("span", { text: "–", style: { color: "var(--color-text-muted)" } }),
                 endInput,
                 rangeSave,
               ]),
@@ -1693,8 +1693,8 @@ export function renderTripDetail(id, handlers) {
         style: {
           width: "100%",
           marginTop: "8px",
-          color: "var(--crit)",
-          borderColor: "color-mix(in srgb, var(--crit) 40%, var(--line))",
+          color: "var(--color-danger-text)",
+          borderColor: "color-mix(in srgb, var(--color-danger-text) 40%, var(--color-border))",
         },
         on: { click: (e) => reiseLoeschen(e.currentTarget, id, onClose) },
       }),
