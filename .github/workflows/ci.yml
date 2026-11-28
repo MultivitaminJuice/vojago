@@ -48,6 +48,11 @@ jobs:
       - name: Build app
         run: npm run build
 
+      # The production images, built exactly as Portainer builds them, so a broken image fails
+      # here and never reaches a deploy (failed deploy 2026-11-28, ES-ADR-015).
+      - name: Build Docker images
+        run: docker compose build
+
       - name: Install browser for smoke tests
         run: npx playwright install --with-deps chromium
 

@@ -20,10 +20,17 @@ test("parseEnvFile: comments, quotes and blank lines", () => {
 
 test("parseLiveBuild reads the Build row of the delivered page", () => {
   assert.deepEqual(parseLiveBuild("<div><span>Build</span><b>79 · e24ffe0</b></div>"), {
+    label: "79 · e24ffe0",
     number: 79,
     commit: "e24ffe0",
   });
-  assert.equal(parseLiveBuild("<div><span>Build</span><b>3aa240370dd7e36a45e5</b></div>"), null);
+  // Portainer CE: no build number, only the content identifier
+  assert.deepEqual(parseLiveBuild("<div><span>Build</span><b>3aa240370dd7e36a45e5</b></div>"), {
+    label: "3aa240370dd7e36a45e5",
+    number: null,
+    commit: null,
+  });
+  assert.equal(parseLiveBuild("<p>no build row</p>"), null);
 });
 
 test("webhookWithBuild adds build number and commit as query parameters", () => {

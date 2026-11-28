@@ -22,14 +22,21 @@ export function parseEnvFile(text) {
 }
 
 /**
- * Build number and commit shown in the delivered page ("Build" row in More → Status → App,
- * src/shell.html). Returns null when the page does not show a commit.
+ * The "Build" row of the delivered page (More → Status → App, src/shell.html). It shows
+ * "number · commit" when the build got BUILD_NUMBER/BUILD_COMMIT, otherwise only a content
+ * identifier (Portainer CE does not pass webhook parameters to the build). The label changes
+ * with every new build either way. Returns null when the page has no Build row.
  * @param {string} html
- * @returns {{ number: number, commit: string } | null}
+ * @returns {{ label: string, number: number | null, commit: string | null } | null}
  */
 export function parseLiveBuild(html) {
-  const match = /<span>Build<\/span><b>(\d+) · ([0-9a-f]{7})<\/b>/.exec(html);
-  return match ? { number: Number(match[1]), commit: match[2] } : null;
+  const row = /<span>Build<\/span><b>([^<]+)<\/b>/.exec(html);
+  if (!row) return null;
+  const label = row[1].trim();
+  const match = /^(\d+) · ([0-9a-f]{7})$/.exec(label);
+  return match
+    ? { label, number: Number(match[1]), commit: match[2] }
+    : { label, number: null, commit: null };
 }
 
 /**
