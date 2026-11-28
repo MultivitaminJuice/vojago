@@ -96,20 +96,28 @@ if (live && hasCommit(live.commit)) {
 }
 const risky = riskyChanges(files);
 
-const rl = createInterface({ input, output });
+// One line iterator for all questions: with piped input, rl.question() would drop lines
+// that arrive before the question is asked.
+const rl = createInterface({ input, terminal: false });
+const lines = rl[Symbol.asyncIterator]();
+const ask = async (prompt) => {
+  output.write(prompt);
+  const { value } = await lines.next();
+  return String(value ?? "").trim();
+};
 if (risky.length > 0) {
   console.log(
     `\n   ⚠ Changes that need a backup and may need one-time steps:\n${indent(risky.join("\n"))}`,
   );
   console.log('   Read the section "Before the next deploy" in README.md.');
-  const answer = await rl.question('   Backup taken and one-time steps done? Type "yes": ');
-  if (answer.trim() !== "yes") fail("Stopped before deploying.");
+  const answer = await ask('   Backup taken and one-time steps done? Type "yes": ');
+  if (answer !== "yes") fail("Stopped before deploying.");
 }
 
 // ---------- 3. confirm ----------
-const word = await rl.question('\n3. Type "deploy" to put this commit live: ');
+const word = await ask('\n3. Type "deploy" to put this commit live: ');
 rl.close();
-if (word.trim() !== "deploy") fail("Stopped before deploying.");
+if (word !== "deploy") fail("Stopped before deploying.");
 
 // ---------- 4. webhook ----------
 console.log("\n4. Calling the Portainer webhook …");
