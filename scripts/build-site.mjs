@@ -4,11 +4,13 @@
 //   sw.js                 – Service Worker (Offline-Fähigkeit)
 //   icon-192.png/512.png  – App-Icons
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { build as esbuild } from "esbuild";
 import { deflateSync } from "node:zlib";
 import { versionAnzeige, ermittleBuild, buildAnzeige } from "./build-info.mjs";
 import { buildCsp } from "./csp.mjs";
+import { filesOnDisk, fingerprint } from "./source-fingerprint.mjs";
 
 const out = new URL("../public/", import.meta.url);
 mkdirSync(out, { recursive: true });
@@ -149,6 +151,11 @@ const BUILD = kurzHash("app.js") + kurzHash("app.css");
 const shell = readFileSync(new URL("../src/shell.html", import.meta.url), "utf8")
   .replaceAll("__APP_VERSION__", VERSION)
   .replaceAll("__BUILD_VERSION__", buildAnzeige(ermittleBuild(), BUILD))
+  // Fingerprint of the deployed source; scripts/deploy.mjs waits for it (ES-ADR-016).
+  .replaceAll(
+    "__SOURCE_FINGERPRINT__",
+    fingerprint(filesOnDisk(fileURLToPath(new URL("..", import.meta.url)))),
+  )
   .replaceAll("__BUILD_DATE__", new Date().toISOString().slice(0, 10));
 const html = `<!doctype html>
 <html lang="de">

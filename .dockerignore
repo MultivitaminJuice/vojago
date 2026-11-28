@@ -1,0 +1,9 @@
+# Keep the build context to the repository's own source (ES-ADR-016): no dependencies, build
+# output, private data or git metadata. Portainer's clone has none of these anyway; CI has.
+.git
+node_modules
+**/node_modules
+public
+local
+test-results
+playwright-report

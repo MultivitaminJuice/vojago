@@ -23,13 +23,20 @@ test("parseLiveBuild reads the Build row of the delivered page", () => {
     label: "79 · e24ffe0",
     number: 79,
     commit: "e24ffe0",
+    source: null,
   });
   // Portainer CE: no build number, only the content identifier
   assert.deepEqual(parseLiveBuild("<div><span>Build</span><b>3aa240370dd7e36a45e5</b></div>"), {
     label: "3aa240370dd7e36a45e5",
     number: null,
     commit: null,
+    source: null,
   });
+  // the source fingerprint row (ES-ADR-016)
+  assert.equal(
+    parseLiveBuild("<span>Build</span><b>x</b><span>Quellstand</span><b>735071552e41</b>")?.source,
+    "735071552e41",
+  );
   assert.equal(parseLiveBuild("<p>no build row</p>"), null);
 });
 
