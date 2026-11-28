@@ -31,7 +31,10 @@ ENV TZ=Europe/Berlin
 
 WORKDIR /app
 COPY tracker-backend/package.json tracker-backend/package-lock.json ./tracker-backend/
-RUN cd tracker-backend && npm ci --omit=dev
+# --ignore-scripts: better-sqlite3 ships prebuilt binaries for linux-x64; without the flag
+# npm ci runs node-gyp, which needs Python and a compiler that node:22-slim does not have
+# (failed deploy 2026-11-28).
+RUN cd tracker-backend && npm ci --omit=dev --ignore-scripts
 
 COPY db ./db
 COPY tracker-backend/src ./tracker-backend/src

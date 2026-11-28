@@ -42,7 +42,10 @@ FROM node:22-slim
 
 WORKDIR /app
 COPY app-backend/package.json app-backend/package-lock.json ./app-backend/
-RUN cd app-backend && npm ci --omit=dev
+# --ignore-scripts: better-sqlite3 ships prebuilt binaries for linux-x64; without the flag
+# npm ci runs node-gyp, which needs Python and a compiler that node:22-slim does not have
+# (failed deploy 2026-11-28).
+RUN cd app-backend && npm ci --omit=dev --ignore-scripts
 
 COPY db ./db
 COPY api ./api
