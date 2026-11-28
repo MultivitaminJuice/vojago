@@ -215,7 +215,10 @@ export function renderPlaces() {
           el("div.foot", {}, [
             el("span.stars", {}, [
               "★".repeat(p.stars),
-              el("span", { text: "★".repeat(5 - p.stars), style: { color: "var(--ink-faint)" } }),
+              el("span", {
+                text: "★".repeat(5 - p.stars),
+                style: { color: "var(--color-text-muted)" },
+              }),
             ]),
             el("span.coords", { text: p.date || "" }),
             el("span.mini-acts", {}, [

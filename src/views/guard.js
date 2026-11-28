@@ -239,7 +239,9 @@ function renderGuardHero() {
       ? `Radius ${state.guardZoneRadius ?? state.guardRadius} m um die Position beim Scharfschalten`
       : "Fahrzeug gesichert · Stellplatz Reutte"
     : "Überwachung pausiert";
-  hero.querySelector(".shield").style.color = state.guardArmed ? "var(--good)" : "var(--ink-faint)";
+  hero.querySelector(".shield").style.color = state.guardArmed
+    ? "var(--color-success-text)"
+    : "var(--color-text-muted)";
 
   const radiusInput = $("#guard-radius");
   if (radiusInput) {
@@ -272,7 +274,7 @@ export function renderGuardInfo() {
   if (state.config.demo) {
     // Example values matching the demo trip — no real watching.
     render(body, [
-      infoRow("Status", "Innerhalb — 42 m vom Mittelpunkt", "var(--good)"),
+      infoRow("Status", "Innerhalb — 42 m vom Mittelpunkt", "var(--color-success-text)"),
       infoRow("Mittelpunkt", "Stellplatz Reutte"),
       infoRow("Radius", `${state.guardRadius} m`),
       infoRow("Scharf seit", "gestern, 17:30"),
@@ -305,13 +307,13 @@ export function renderGuardInfo() {
   let statusText, statusColour;
   if (distanceM == null) {
     statusText = "Keine Position bekannt";
-    statusColour = "var(--warn)";
+    statusColour = "var(--color-warning-text)";
   } else if (outside) {
     statusText = `Außerhalb — ${meterText(distanceM)} vom Mittelpunkt`;
-    statusColour = "var(--bad, #d84a4a)";
+    statusColour = "var(--color-danger-text)";
   } else {
     statusText = `Innerhalb — ${meterText(distanceM)} vom Mittelpunkt`;
-    statusColour = "var(--good)";
+    statusColour = "var(--color-success-text)";
   }
   if (stale && pos) statusText += ` (Stand ${liveAgeText(pos.at)})`;
 
@@ -331,7 +333,7 @@ export function renderGuardInfo() {
     infoRow(
       "Letzte GPS-Meldung",
       pos ? liveAgeText(pos.at) : "keine",
-      stale ? "var(--warn)" : undefined,
+      stale ? "var(--color-warning-text)" : undefined,
     ),
   ]);
   if (mapButton) mapButton.style.display = "";

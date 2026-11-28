@@ -8,6 +8,7 @@ GitHub.** It holds what is real and private:
 | `denylist.txt` | your blocklist (regular expressions); the git hooks reject a commit or push when a line matches |
 | `fixtures/` | real position data for the tests (same file name as in `api/test/fixtures/`); when present, the tests use it instead of the anonymised data |
 | `docs/` | private working notes, deploy notes with real hosts |
+| `deploy.env` | settings for `npm run deploy`: Portainer webhook, its certificate fingerprint, app address (template: `deploy.env.example`) |
 | `data/` | a copy of a real database for trying things locally |
 
 To add real data to the tests and still publish them:

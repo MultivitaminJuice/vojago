@@ -11,7 +11,9 @@ const svgEl = (name, attrs = {}) => {
 /** Preview of a route, fitted into w × h. */
 export function miniRoute(trip, w, h) {
   const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: "xMidYMid meet" });
-  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: w, height: h, fill: "var(--map-terrain)" }));
+  svg.appendChild(
+    svgEl("rect", { x: 0, y: 0, width: w, height: h, fill: "var(--color-map-terrain)" }),
+  );
 
   const path = trip.path;
   if (!path?.length) return svg;
@@ -41,13 +43,15 @@ export function miniRoute(trip, w, h) {
   const first = path[0],
     last = path[path.length - 1];
   const r = w > 120 ? 4 : 2.6;
-  svg.appendChild(svgEl("circle", { cx: X(first.lon), cy: Y(first.lat), r, fill: "var(--ink)" }));
+  svg.appendChild(
+    svgEl("circle", { cx: X(first.lon), cy: Y(first.lat), r, fill: "var(--color-text)" }),
+  );
   svg.appendChild(
     svgEl("circle", {
       cx: X(last.lon),
       cy: Y(last.lat),
       r,
-      fill: trip.live ? "var(--accent)" : "var(--ink)",
+      fill: trip.live ? "var(--color-accent)" : "var(--color-text)",
     }),
   );
   return svg;
@@ -252,18 +256,18 @@ export function elevationProfile(path, w = 320, h = 84) {
   return profileChart(path, w, h, {
     valueOf: (p) => p.elev,
     rangeMode: "minmax",
-    color: "var(--accent)",
+    color: "var(--color-accent)",
     format: formatElevation,
   });
 }
 
 /** Speed profile of a route (km/h along the positions). Its own accent colour
- * (--indigo), so both curves are easy to tell apart in the same card stack. */
+ * (--color-cat-night), so both curves are easy to tell apart in the same card stack. */
 export function speedProfile(path, w = 320, h = 84) {
   return profileChart(path, w, h, {
     valueOf: (p) => p.spd || 0,
     rangeMode: "zero",
-    color: "var(--indigo)",
+    color: "var(--color-cat-night)",
     format: formatSpeed,
   });
 }

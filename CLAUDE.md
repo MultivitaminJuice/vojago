@@ -25,7 +25,7 @@ Project docs: `README.md` (architecture, running locally), `docs/working-princip
 | Dev server | `npm run dev` → http://127.0.0.1:4173 (also `.claude/launch.json`, config `vojago`) | not run |
 | Privacy scan | `npm run check:sensitive` (also runs in the git hooks) | not run |
 | Format, lint, type check | `npm run check` (all three, also in CI) · `npm run format` (write) · `npm run lint` · `npm run typecheck` — Biome and `tsc --checkJs`, see ADR-001 | verified 2026-11-27: no findings |
-| Deploy | `docker compose up -d --build` with `docker-compose.yml` (README § Architecture), only on the user's explicit go-ahead | not verified; host-specific notes live in `local/` and are not read |
+| Deploy | `npm run deploy` — the only way to go live (ES-ADR-015, ADR-002 accepted 2026-11-28), only on the owner's explicit go-ahead. It checks, shows what goes live, asks for the word `deploy`, calls the Portainer webhook and waits until the app shows the new build. Needs `local/deploy.env` once (template `local.example/deploy.env.example`). Merging deploys nothing. Before the first run, see README § Deploy. | tested 2026-11-28 against a local fake app and fake Portainer (full run, missing and wrong certificate fingerprint, abort paths); never run against production yet |
 
 Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 `ES/global/coding-standards.md` part 15 and, for UI work, `ES/ux-ui/ux-checklist.md`.
@@ -75,11 +75,31 @@ Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 | Detail, Overview | not assigned yet | – | – |
 | *open* | Logbuch (chapter layout per day, `src/views/journal.js`) | – | type not decided; a new type needs a project ADR |
 
+## Design tokens and status colours
+
+- Tokens: the block at the top of `src/styles.css` (`--color-*`, `--space-*`, `--radius-*`,
+  `--font-size-*`, …), named and valued as in `ES/ux-ui/design-tokens.md`. Use only these in
+  new CSS; no literal colours, sizes or spacing (`UI-4`). The old `--fs-*` scale is legacy
+  until Phase 3, step 3.
+- Project overrides (TOK-OVR-1): accent `#ae5913`; green-grey tint of `--color-bg-*`;
+  `--color-bg-backdrop` (behind the app frame, never under text); `--color-cat-night`;
+  `--color-map-*`.
+- Status colours (TOK-COL-2), decided 2026-11-28:
+
+| State | Role |
+|---|---|
+| Live, connected; vehicle inside the guard zone | `success` |
+| GPS report out of date, no position known | `warning` |
+| Guard alarm, vehicle outside the guard zone | `danger` |
+| Guard armed | `info` |
+| Guard off | `neutral` |
+
 ## Exceptions to the standards
 
 | Rule | Exception | Source |
 |---|---|---|
 | `TOK-COL-3` [C] | Project accent `#ae5913` with white text (`#ffffff`), the same in light and dark theme; accent only as a fill, never as text; links in text colour with underline. | `ES/ux-ui/design-tokens.md` TOK-COL-3, fixed 2026-11-27 |
+| `TOK-OVR-1` [C] | Background tokens keep the VOJ green-grey tint; `surface-2` adjusted in lightness only (light `#f0f4f2`, dark `#142a2e`) so all contrasts hold (A11Y-3). | decided 2026-11-28; values in `src/styles.css` |
 | `NAM-1` | UI texts are German; code, comments, docs and commits are English. *(This is the rule itself, listed for clarity.)* | `docs/working-principles.md`, `ES/global/coding-standards.md` |
 | ES-ADR-007 (`TYP-1`) | `tsc --checkJs` checks all files in `src/` and `api/` at once, but without `strict`, instead of file by file with `// @ts-check`. | ADR-001, accepted 2026-11-28 |
 
@@ -91,6 +111,8 @@ becomes an exception: stored German enum values and table names.
 - Read, print or commit anything from `local/` or `.env*`; bypass the privacy hooks with
   `--no-verify` except for a confirmed false alarm.
 - Touch the production server or database, or deploy, without the user's explicit go-ahead.
+- Write the Portainer webhook URL into the repo, a commit, a log or a note: anyone in the
+  home network who knows it can deploy.
 - Change the schema outside a new migration in `db/migrate.js`, or deploy a migration
   without a backup first.
 - Rename a stored value (enum strings, table or column names) without a data migration,

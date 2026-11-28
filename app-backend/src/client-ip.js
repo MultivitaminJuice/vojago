@@ -32,7 +32,7 @@ export function normalizeIp(ip) {
 export function clientAddress({ peer, forwarded }, trustedProxies) {
   const peerIp = normalizeIp(peer);
   const header = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  if (peerIp && trustedProxies.has(peerIp) && header && header.trim()) {
+  if (peerIp && trustedProxies.has(peerIp) && header?.trim()) {
     return normalizeIp(header);
   }
   return peerIp;

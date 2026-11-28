@@ -15,7 +15,7 @@ mkdirSync(out, { recursive: true });
 
 const APP_NAME = "VOJAĜO";
 const APP_DESC = "Explore & Track — dein Camper-Begleiter";
-const THEME = "#e8802b";
+const THEME = "#ae5913";
 const BG = "#0c1a1c";
 const VERSION = versionAnzeige(
   JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,

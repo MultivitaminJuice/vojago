@@ -82,7 +82,7 @@ const placeCaption = (place) => {
     place.note ? el("p", { text: place.note }) : null,
     el("div.j-foot", {}, [
       dateTimeLabel(place.at) ? el("span.mbadge", { text: dateTimeLabel(place.at) }) : null,
-      starText ? el("span.mbadge", { text: starText, style: { color: "var(--accent)" } }) : null,
+      starText ? el("span.mbadge", { text: starText }) : null,
       weatherLine(place.weather) ? el("span.mbadge", { text: weatherLine(place.weather) }) : null,
       SOURCE_LABEL[place.source] ? el("span.mbadge", { text: SOURCE_LABEL[place.source] }) : null,
     ]),
@@ -287,7 +287,7 @@ function mapImage(day) {
     svgEl("path", {
       d,
       fill: "none",
-      stroke: "var(--accent)",
+      stroke: "var(--color-accent)",
       "stroke-width": 3.2,
       "stroke-linecap": "round",
       "stroke-linejoin": "round",
@@ -313,7 +313,7 @@ function mapImage(day) {
   const first = day.points[0],
     letzter = day.points[day.points.length - 1];
   dot(first.lon, first.lat, 5, "#fff");
-  dot(letzter.lon, letzter.lat, 5, "var(--accent)");
+  dot(letzter.lon, letzter.lat, 5, "var(--color-accent)");
 
   const stage = el("div.jt-buehne", { style: { width: `${MAP_W}px`, height: `${MAP_H}px` } }, [
     ...view.tiles.map((k) =>
@@ -591,9 +591,7 @@ function placeCard(entry) {
           ? el(
               "div.jt-meta",
               {},
-              meta.map((m) =>
-                el("span", { text: m, style: m.startsWith("★") ? { color: "var(--accent)" } : {} }),
-              ),
+              meta.map((m) => el("span", { text: m })),
             )
           : null,
         remark(place),

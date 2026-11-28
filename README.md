@@ -132,13 +132,47 @@ RUTX50 (GPS)  ──5027──▶  ingest container (tracker-backend/)
 - **PWA**: the front end (installable, offline-capable), served by the `app`
   container from `public/`.
 
-Deployment is `docker compose up -d --build` with
-[`docker-compose.yml`](docker-compose.yml) at the repository root (e.g. via
-Portainer on the target server). Details in
+The stack is defined in [`docker-compose.yml`](docker-compose.yml) at the
+repository root; locally it runs with `docker compose up -d --build`. How
+production is deployed is described in [Deploy](#deploy). Details in
 [`app-backend/README.md`](app-backend/README.md) and
 [`tracker-backend/README.md`](tracker-backend/README.md).
 [`cloudflared/`](cloudflared/) holds an optional Cloudflare Tunnel setup for
 reaching the app from outside without opening a port.
+
+## Deploy
+
+Production is a Portainer stack built with the "Repository" method from `main`.
+Merging deploys nothing. The only way to go live is:
+
+```bash
+npm run deploy
+```
+
+It checks that `main` is clean, pushed and green, shows which commits go live,
+asks you to type `deploy`, calls the stack's webhook in Portainer and waits
+until the app shows the new build (More → Status → App). See
+[ADR-002](docs/decisions/ADR-002-deploy-via-portainer-webhook.md), which follows the cross-project ES-ADR-015.
+
+One-time setup:
+
+1. In Portainer, stack `vojago`: build method "Repository", branch `main`,
+   GitOps updates with **Webhook** (not polling). The repository is public, so
+   no Git token is needed; remove an expired one.
+2. Copy `local.example/deploy.env.example` to `local/deploy.env` and fill it in.
+   The first run prints Portainer's certificate fingerprint for you to check
+   and paste.
+3. Add the webhook URL to `local/denylist.txt` so it can never be committed.
+
+### Before the next deploy (one-time steps from the security update)
+
+- Download a backup in the app.
+- Set `TRUSTED_PROXY_IPS` in the Portainer stack to the address of the
+  cloudflared container (see [`app-backend/README.md`](app-backend/README.md)).
+- Hand the data volume to the `node` user once (`app-backend/README.md`,
+  "One-time step"). Without it the new containers cannot write the database.
+
+Remove this subsection after that deploy.
 
 ## Status
 
