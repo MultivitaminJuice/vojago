@@ -12,7 +12,7 @@
     "test": "node --no-warnings --test"
   },
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "web-push": "^3.6.7"
   }
 }
