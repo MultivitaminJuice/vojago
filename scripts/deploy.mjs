@@ -196,12 +196,13 @@ function callWebhook(href) {
         rejectUnauthorized: false,
       },
       () => {
-        const actual = normalizeFingerprint(socket.getPeerCertificate().fingerprint256);
+        const shown = socket.getPeerCertificate().fingerprint256;
+        const actual = normalizeFingerprint(shown);
         if (!pinned) {
           socket.destroy();
           fail(
             "PORTAINER_TLS_FINGERPRINT is not set. Portainer's certificate has the SHA-256 " +
-              `fingerprint\n  ${socket.getPeerCertificate().fingerprint256}\nCompare it with ` +
+              `fingerprint\n  ${shown}\nCompare it with ` +
               "Portainer (Settings → SSL certificate, or your browser's certificate view) and " +
               "put it into local/deploy.env.",
           );
