@@ -99,3 +99,15 @@ services:
 
 volumes:
   vojago-data:
+
+# Fixed address range for the stack network. Requests through the Cloudflare tunnel reach
+# the app via the host port and arrive from this network's gateway (172.26.0.1), which is
+# the value of TRUSTED_PROXY_IPS (app-backend/README.md). Without a fixed range, Docker picks
+# a new one whenever the network is recreated (seen 2026-11-28: 172.26 → 172.21), and the
+# rate limit silently stops telling callers apart.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.26.0.0/16
+          gateway: 172.26.0.1

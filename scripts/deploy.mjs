@@ -80,12 +80,12 @@ const next = {
   commit: git("rev-parse", "--short=7", "HEAD"),
 };
 const live = await liveBuild();
-console.log(`\n2. Live: ${live ? `Build ${live.number} · ${live.commit}` : "unknown"}`);
+console.log(`\n2. Live: ${live ? `Build ${live.label}` : "not reachable"}`);
 console.log(`   New:  Build ${next.number} · ${next.commit}`);
 if (live?.commit === next.commit) fail("This commit is already live.");
 
 let files = [];
-if (live && hasCommit(live.commit)) {
+if (live?.commit && hasCommit(live.commit)) {
   console.log(
     `\n   Commits that go live:\n${indent(git("log", "--oneline", `${live.commit}..HEAD`))}`,
   );
@@ -145,7 +145,7 @@ while (Date.now() < deadline) {
 }
 fail(
   `Not confirmed after ${POLL_TIMEOUT_MS / 60_000} minutes; the app shows ` +
-    `${seen ? `Build ${seen.number} · ${seen.commit}` : "no build"}. Look at the stack in ` +
+    `${seen ? `Build ${seen.label}` : "no build"}. Look at the stack in ` +
     "Portainer. If the containers run the new code but the build number is old, Portainer did " +
     "not pass BUILD_NUMBER/BUILD_COMMIT (risk noted in ES-ADR-015).",
 );
