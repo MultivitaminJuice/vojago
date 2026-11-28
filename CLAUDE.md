@@ -25,7 +25,7 @@ Project docs: `README.md` (architecture, running locally), `docs/working-princip
 | Dev server | `npm run dev` → http://127.0.0.1:4173 (also `.claude/launch.json`, config `vojago`) | not run |
 | Privacy scan | `npm run check:sensitive` (also runs in the git hooks) | not run |
 | Format, lint, type check | `npm run check` (all three, also in CI) · `npm run format` (write) · `npm run lint` · `npm run typecheck` — Biome and `tsc --checkJs`, see ADR-001 | verified 2026-11-27: no findings |
-| Deploy | `npm run deploy` — the only way to go live (ES-ADR-015, ADR-002), only on the owner's explicit go-ahead. It checks, shows what goes live, asks for the word `deploy`, calls the Portainer webhook and waits until the app shows the new build. Needs `local/deploy.env` once (template `local.example/deploy.env.example`). Merging deploys nothing. Before the first run, see README § Deploy. | checks and abort paths tested 2026-11-28; webhook call not yet run |
+| Deploy | `npm run deploy` — the only way to go live (ES-ADR-015, ADR-002), only on the owner's explicit go-ahead. It checks, shows what goes live, asks for the word `deploy`, calls the Portainer webhook and waits until the app shows the new build. Needs `local/deploy.env` once (template `local.example/deploy.env.example`). Merging deploys nothing. Before the first run, see README § Deploy. | tested 2026-11-28 against a local fake app and fake Portainer (full run, missing and wrong certificate fingerprint, abort paths); never run against production yet |
 
 Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 `ES/global/coding-standards.md` part 15 and, for UI work, `ES/ux-ui/ux-checklist.md`.
