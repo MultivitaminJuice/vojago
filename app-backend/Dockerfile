@@ -19,6 +19,13 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY src ./src
 COPY scripts ./scripts
+# Everything that goes into the images, only so the build can show the source fingerprint
+# (scripts/source-fingerprint.mjs, ES-ADR-016); nothing of it is used for the site itself.
+COPY api ./api
+COPY db ./db
+COPY app-backend ./app-backend
+COPY tracker-backend ./tracker-backend
+COPY docker-compose.yml ./
 # Kartenschlüssel (CARTO) kommt beim Bauen aus der Umgebung, nicht aus dem
 # Quelltext (siehe README, "Map tiles"). Ohne Wert zeigt die Karte Wasserzeichen.
 ARG CARTO_API_KEY=""

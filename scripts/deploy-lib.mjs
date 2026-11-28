@@ -27,16 +27,17 @@ export function parseEnvFile(text) {
  * identifier (Portainer CE does not pass webhook parameters to the build). The label changes
  * with every new build either way. Returns null when the page has no Build row.
  * @param {string} html
- * @returns {{ label: string, number: number | null, commit: string | null } | null}
+ * @returns {{ label: string, number: number | null, commit: string | null, source: string | null } | null}
  */
 export function parseLiveBuild(html) {
   const row = /<span>Build<\/span><b>([^<]+)<\/b>/.exec(html);
   if (!row) return null;
   const label = row[1].trim();
   const match = /^(\d+) · ([0-9a-f]{7})$/.exec(label);
+  const source = /<span>Quellstand<\/span><b>([0-9a-f]{12})<\/b>/.exec(html)?.[1] ?? null;
   return match
-    ? { label, number: Number(match[1]), commit: match[2] }
-    : { label, number: null, commit: null };
+    ? { label, number: Number(match[1]), commit: match[2], source }
+    : { label, number: null, commit: null, source };
 }
 
 /**

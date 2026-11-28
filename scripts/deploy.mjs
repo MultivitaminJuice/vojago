@@ -13,10 +13,11 @@
 // URL is a secret and is never printed.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { stdin as input, stdout as output } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { connect } from "node:tls";
+import { fileURLToPath } from "node:url";
 import {
   normalizeFingerprint,
   parseEnvFile,
@@ -24,12 +25,15 @@ import {
   riskyChanges,
   webhookWithBuild,
 } from "./deploy-lib.mjs";
+import { FINGERPRINT_PATHS, fingerprint } from "./source-fingerprint.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 // DEPLOY_ENV_FILE only for testing the script against a dummy settings file.
 const ENV_FILE = process.env.DEPLOY_ENV_FILE
   ? new URL(`file://${process.env.DEPLOY_ENV_FILE}`)
   : new URL("local/deploy.env", ROOT);
+// What was deployed last: commit and source fingerprint, next to the settings file.
+const LAST_DEPLOY = new URL("last-deploy.json", ENV_FILE);
 const POLL_INTERVAL_MS = 10_000;
 const POLL_TIMEOUT_MS = 15 * 60_000;
 
@@ -78,18 +82,26 @@ run("tracker-backend tests", "npm", ["--prefix", "tracker-backend", "test", "--s
 const next = {
   number: Number(git("rev-list", "--count", "HEAD")),
   commit: git("rev-parse", "--short=7", "HEAD"),
+  source: sourceFingerprintOfHead(),
 };
 const live = await liveBuild();
-console.log(`\n2. Live: ${live ? `Build ${live.label}` : "not reachable"}`);
-console.log(`   New:  Build ${next.number} · ${next.commit}`);
-if (live?.commit === next.commit) fail("This commit is already live.");
+const last = readLastDeploy();
+// The app shows the commit only when the build got it; otherwise the last deploy record
+// tells which commit has the source fingerprint that is live.
+const liveCommit =
+  live?.commit ?? (live?.source && last?.source === live.source ? last.commit : null);
+console.log(
+  `\n2. Live: ${live ? `source ${live.source ?? "unknown"}${liveCommit ? ` (commit ${liveCommit})` : ""}` : "not reachable"}`,
+);
+console.log(`   New:  source ${next.source} (commit ${next.commit})`);
+if (live?.source === next.source) fail("This source is already live.");
 
 let files = [];
-if (live?.commit && hasCommit(live.commit)) {
+if (liveCommit && hasCommit(liveCommit)) {
   console.log(
-    `\n   Commits that go live:\n${indent(git("log", "--oneline", `${live.commit}..HEAD`))}`,
+    `\n   Commits that go live:\n${indent(git("log", "--oneline", `${liveCommit}..HEAD`))}`,
   );
-  files = git("diff", "--name-only", `${live.commit}..HEAD`).split("\n").filter(Boolean);
+  files = git("diff", "--name-only", `${liveCommit}..HEAD`).split("\n").filter(Boolean);
 } else {
   console.log("   The live commit is not known here; every change counts as new.");
   files = git("ls-files").split("\n");
@@ -131,23 +143,26 @@ if (status < 200 || status >= 300) {
 console.log(`   Portainer answered ${status}; it now pulls origin/main and builds.`);
 
 // ---------- 5. verify ----------
-console.log(`\n5. Waiting until ${env.APP_URL} shows Build ${next.number} · ${next.commit} …`);
+console.log(`\n5. Waiting until ${env.APP_URL} shows source ${next.source} …`);
 const deadline = Date.now() + POLL_TIMEOUT_MS;
 let seen = live;
 while (Date.now() < deadline) {
   await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   seen = await liveBuild();
-  if (seen?.commit === next.commit) {
-    console.log(`\n✓ Live: Build ${seen.number} · ${seen.commit}`);
+  if (seen?.source === next.source) {
+    writeFileSync(
+      LAST_DEPLOY,
+      `${JSON.stringify({ commit: next.commit, source: next.source, at: new Date().toISOString() }, null, 2)}\n`,
+    );
+    console.log(`\n✓ Live: source ${seen.source} = commit ${next.commit}`);
     process.exit(0);
   }
   output.write(".");
 }
 fail(
   `Not confirmed after ${POLL_TIMEOUT_MS / 60_000} minutes; the app shows ` +
-    `${seen ? `Build ${seen.label}` : "no build"}. Look at the stack in ` +
-    "Portainer. If the containers run the new code but the build number is old, Portainer did " +
-    "not pass BUILD_NUMBER/BUILD_COMMIT (risk noted in ES-ADR-015).",
+    `${seen ? `source ${seen.source ?? "unknown"}` : "nothing (not reachable)"}. Look at the ` +
+    "stack in Portainer: a failed build or a container that does not start.",
 );
 
 // ---------- helpers ----------
@@ -157,6 +172,23 @@ async function liveBuild() {
     return response.ok ? parseLiveBuild(await response.text()) : null;
   } catch {
     return null; // app not reachable (e.g. restarting); the caller treats this as "unknown"
+  }
+}
+
+/** Fingerprint of the tracked files of HEAD; the tree is clean, so disk equals HEAD. */
+function sourceFingerprintOfHead() {
+  const root = fileURLToPath(ROOT);
+  const paths = git("ls-files", "-z", "--", ...FINGERPRINT_PATHS)
+    .split("\0")
+    .filter(Boolean);
+  return fingerprint(paths.map((path) => ({ path, content: readFileSync(`${root}${path}`) })));
+}
+
+function readLastDeploy() {
+  try {
+    return JSON.parse(readFileSync(LAST_DEPLOY, "utf8"));
+  } catch {
+    return null; // no deploy recorded yet
   }
 }
 
