@@ -25,7 +25,7 @@ Project docs: `README.md` (architecture, running locally), `docs/working-princip
 | Dev server | `npm run dev` → http://127.0.0.1:4173 (also `.claude/launch.json`, config `vojago`) | not run |
 | Privacy scan | `npm run check:sensitive` (also runs in the git hooks) | not run |
 | Format, lint, type check | `npm run check` (all three, also in CI) · `npm run format` (write) · `npm run lint` · `npm run typecheck` — Biome and `tsc --checkJs`, see ADR-001 | verified 2026-11-27: no findings |
-| Deploy | `npm run deploy` — the only way to go live (ES-ADR-015, ADR-002 accepted 2026-11-28), only on the owner's explicit go-ahead. It checks, shows what goes live, asks for the word `deploy`, calls the Portainer webhook and waits until the app shows the source fingerprint of the new commit ("Quellstand", `scripts/source-fingerprint.mjs`; ES-ADR-017 proposed). Keep `FINGERPRINT_PATHS` in sync with what the Dockerfiles copy. Needs `local/deploy.env` once (template `local.example/deploy.env.example`). Merging deploys nothing. Before the first run, see README § Deploy. | tested 2026-11-28 against a local fake app and fake Portainer (full run, missing and wrong certificate fingerprint, abort paths); never run against production yet |
+| Deploy | `npm run deploy` — the only way to go live (ES-ADR-016, ES-ADR-017, ADR-003 accepted 2026-11-28), only on the owner's explicit go-ahead. It checks, shows what goes live, asks for the word `deploy`, calls the deploy webhook (Arcane; Portainer until the move) and waits until the app shows the source fingerprint of the new commit ("Quellstand", `scripts/source-fingerprint.mjs`). Keep `FINGERPRINT_PATHS` in sync with what the Dockerfiles copy. Needs `local/deploy.env` once (template `local.example/deploy.env.example`; IP address, not host name, for `http://`). Merging deploys nothing. | confirmed itself in production 2026-11-28 (source `90386a61018b` = `9cb9c65`, via Portainer); Arcane webhook not run yet |
 
 Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 `ES/global/coding-standards.md` part 15 and, for UI work, `ES/ux-ui/ux-checklist.md`.
@@ -111,7 +111,7 @@ becomes an exception: stored German enum values and table names.
 - Read, print or commit anything from `local/` or `.env*`; bypass the privacy hooks with
   `--no-verify` except for a confirmed false alarm.
 - Touch the production server or database, or deploy, without the user's explicit go-ahead.
-- Write the Portainer webhook URL into the repo, a commit, a log or a note: anyone in the
+- Write the deploy webhook URL into the repo, a commit, a log or a note: anyone in the
   home network who knows it can deploy.
 - Change the schema outside a new migration in `db/migrate.js`, or deploy a migration
   without a backup first.

@@ -4,11 +4,11 @@
 |---|---|
 | ID | ADR-002 |
 | Title | Deploy via the Portainer webhook |
-| Status | Accepted |
+| Status | Superseded |
 | Date | 2026-11-28 (created) · accepted: 2026-11-28 |
 | Approval | given on 2026-11-28 by the project owner (in chat) |
 | Supersedes | – |
-| Superseded by | – |
+| Superseded by | ADR-003 (2026-11-28) |
 | Related | ES-ADR-012, ES-ADR-015, `API-6`, `SEC-1` |
 
 ## Context

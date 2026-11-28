@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  isPrivateHost,
   normalizeFingerprint,
   parseEnvFile,
   parseLiveBuild,
   riskyChanges,
-  webhookWithBuild,
 } from "../../scripts/deploy-lib.mjs";
 
 test("parseEnvFile: comments, quotes and blank lines", () => {
   const env = parseEnvFile(
-    '# comment\nPORTAINER_WEBHOOK_URL="https://host:9443/api/stacks/webhooks/abc"\n\nAPP_URL=http://host:8081\nBROKEN\n',
+    '# comment\nDEPLOY_WEBHOOK_URL="http://192.168.1.2:3552/api/webhooks/trigger/abc"\n\nAPP_URL=http://host:8081\nBROKEN\n',
   );
   assert.deepEqual(env, {
-    PORTAINER_WEBHOOK_URL: "https://host:9443/api/stacks/webhooks/abc",
+    DEPLOY_WEBHOOK_URL: "http://192.168.1.2:3552/api/webhooks/trigger/abc",
     APP_URL: "http://host:8081",
   });
 });
@@ -40,16 +40,28 @@ test("parseLiveBuild reads the Build row of the delivered page", () => {
   assert.equal(parseLiveBuild("<p>no build row</p>"), null);
 });
 
-test("webhookWithBuild adds build number and commit as query parameters", () => {
-  const url = new URL(
-    webhookWithBuild("https://host:9443/api/stacks/webhooks/abc", {
-      number: 90,
-      commit: "6142c0c",
-    }),
-  );
-  assert.equal(url.pathname, "/api/stacks/webhooks/abc");
-  assert.equal(url.searchParams.get("BUILD_NUMBER"), "90");
-  assert.equal(url.searchParams.get("BUILD_COMMIT"), "6142c0c");
+test("isPrivateHost: home network and Tailscale only", () => {
+  for (const host of [
+    "192.168.1.20",
+    "10.0.0.2",
+    "172.16.0.1",
+    "172.31.255.1",
+    "100.64.1.2",
+    "127.0.0.1",
+    "localhost",
+  ]) {
+    assert.equal(isPrivateHost(host), true, host);
+  }
+  for (const host of [
+    "8.8.8.8",
+    "172.32.0.1",
+    "100.128.0.1",
+    "vojago.example.com",
+    "192.168.1",
+    "300.1.1.1",
+  ]) {
+    assert.equal(isPrivateHost(host), false, host);
+  }
 });
 
 test("riskyChanges flags database, images and stack configuration", () => {
