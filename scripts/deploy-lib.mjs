@@ -41,16 +41,25 @@ export function parseLiveBuild(html) {
 }
 
 /**
- * The webhook URL with build number and commit as query parameters, so Portainer passes them
- * to the build (docker-compose.yml build args BUILD_NUMBER and BUILD_COMMIT).
- * @param {string} webhook
- * @param {{ number: number, commit: string }} build
+ * True for addresses that only exist in a home network or a Tailscale tailnet, where a deploy
+ * webhook may be called over plain http:// (ES-ADR-016: Arcane is reachable only there).
+ * IPv4 only: 127/8, 10/8, 172.16/12, 192.168/16, 100.64/10 (Tailscale), and "localhost".
+ * @param {string} hostname
  */
-export function webhookWithBuild(webhook, { number, commit }) {
-  const url = new URL(webhook);
-  url.searchParams.set("BUILD_NUMBER", String(number));
-  url.searchParams.set("BUILD_COMMIT", commit);
-  return url.toString();
+export function isPrivateHost(hostname) {
+  if (hostname === "localhost") return true;
+  const parts = hostname.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((p) => !Number.isInteger(p) || p < 0 || p > 255)) {
+    return false;
+  }
+  const [a, b] = parts;
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 100 && b >= 64 && b <= 127)
+  );
 }
 
 /** Paths whose change needs a backup or one-time preparation before going live. */

@@ -142,37 +142,35 @@ reaching the app from outside without opening a port.
 
 ## Deploy
 
-Production is a Portainer stack built with the "Repository" method from `main`.
-Merging deploys nothing. The only way to go live is:
+Production runs on the home server, built from `main`. Merging deploys nothing.
+The only way to go live is:
 
 ```bash
 npm run deploy
 ```
 
 It checks that `main` is clean, pushed and green, shows which commits go live,
-asks you to type `deploy`, calls the stack's webhook in Portainer and waits
-until the app shows the new build (More → Status → App). See
-[ADR-002](docs/decisions/ADR-002-deploy-via-portainer-webhook.md), which follows the cross-project ES-ADR-015.
+asks you to type `deploy`, calls the project's deploy webhook (Arcane: Git sync
+and rebuild) and waits until the app shows the source fingerprint of the new
+commit (More → Status → App → Quellstand). See
+[ADR-003](docs/decisions/ADR-003-deploy-via-arcane.md), which follows the
+cross-project ES-ADR-016 and ES-ADR-017.
 
 One-time setup:
 
-1. In Portainer, stack `vojago`: build method "Repository", branch `main`,
-   GitOps updates with **Webhook** (not polling). The repository is public, so
-   no Git token is needed; remove an expired one.
+1. In Arcane: project with Git sync from `main`, automatic sync off, the same
+   compose project name as before (`vojago-server-tracker`) so volume and
+   network keep their names. The repository is public, so no Git token is
+   needed. Create a webhook (System → Webhooks, target `gitops`, action `sync`).
 2. Copy `local.example/deploy.env.example` to `local/deploy.env` and fill it in.
-   The first run prints Portainer's certificate fingerprint for you to check
-   and paste.
-3. Add the webhook URL to `local/denylist.txt` so it can never be committed.
+   Use the server's **IP address** in `DEPLOY_WEBHOOK_URL`: plain `http://` is
+   accepted only for home-network and Tailscale IP addresses, not for host
+   names such as `docker.local`. For an `https://` webhook the first run prints
+   the certificate fingerprint for you to check and paste.
+3. Add the webhook token to `local/denylist.txt` so it can never be committed.
 
-### Before the next deploy (one-time steps from the security update)
-
-- Download a backup in the app.
-- Set `TRUSTED_PROXY_IPS` in the Portainer stack to the address of the
-  cloudflared container (see [`app-backend/README.md`](app-backend/README.md)).
-- Hand the data volume to the `node` user once (`app-backend/README.md`,
-  "One-time step"). Without it the new containers cannot write the database.
-
-Remove this subsection after that deploy.
+Until the project is moved to Arcane, the same script works with the Portainer
+stack webhook in `DEPLOY_WEBHOOK_URL`.
 
 ## Status
 
