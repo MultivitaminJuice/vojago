@@ -82,9 +82,7 @@ const placeCaption = (place) => {
     place.note ? el("p", { text: place.note }) : null,
     el("div.j-foot", {}, [
       dateTimeLabel(place.at) ? el("span.mbadge", { text: dateTimeLabel(place.at) }) : null,
-      starText
-        ? el("span.mbadge", { text: starText, style: { color: "var(--color-accent)" } })
-        : null,
+      starText ? el("span.mbadge", { text: starText }) : null,
       weatherLine(place.weather) ? el("span.mbadge", { text: weatherLine(place.weather) }) : null,
       SOURCE_LABEL[place.source] ? el("span.mbadge", { text: SOURCE_LABEL[place.source] }) : null,
     ]),
@@ -593,12 +591,7 @@ function placeCard(entry) {
           ? el(
               "div.jt-meta",
               {},
-              meta.map((m) =>
-                el("span", {
-                  text: m,
-                  style: m.startsWith("★") ? { color: "var(--color-accent)" } : {},
-                }),
-              ),
+              meta.map((m) => el("span", { text: m })),
             )
           : null,
         remark(place),
