@@ -25,7 +25,7 @@ Project docs: `README.md` (architecture, running locally), `docs/working-princip
 | Dev server | `npm run dev` → http://127.0.0.1:4173 (also `.claude/launch.json`, config `vojago`) | not run |
 | Privacy scan | `npm run check:sensitive` (also runs in the git hooks) | not run |
 | Format, lint, type check | `npm run check` (all three, also in CI) · `npm run format` (write) · `npm run lint` · `npm run typecheck` — Biome and `tsc --checkJs`, see ADR-001 | verified 2026-11-27: no findings |
-| Deploy | `docker compose up -d --build` with `docker-compose.yml` (README § Architecture), only on the user's explicit go-ahead | not verified; host-specific notes live in `local/` and are not read |
+| Deploy | Portainer stack, build method "Repository" from `main` with `docker-compose.yml`. Nothing deploys automatically: a deploy happens only when the stack webhook is called from the home network (URL kept privately, never in the repo), and only on the owner's explicit go-ahead. Check afterwards: More → Status → App shows the new build number and commit. | confirmed by the owner 2026-11-28 (production on build 79, `e24ffe0`) |
 
 Before "done": `docs/working-principles.md` § Tests, GitHub, deploy, plus
 `ES/global/coding-standards.md` part 15 and, for UI work, `ES/ux-ui/ux-checklist.md`.
@@ -111,6 +111,8 @@ becomes an exception: stored German enum values and table names.
 - Read, print or commit anything from `local/` or `.env*`; bypass the privacy hooks with
   `--no-verify` except for a confirmed false alarm.
 - Touch the production server or database, or deploy, without the user's explicit go-ahead.
+- Write the Portainer webhook URL into the repo, a commit, a log or a note: anyone in the
+  home network who knows it can deploy.
 - Change the schema outside a new migration in `db/migrate.js`, or deploy a migration
   without a backup first.
 - Rename a stored value (enum strings, table or column names) without a data migration,

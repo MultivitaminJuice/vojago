@@ -133,8 +133,11 @@ RUTX50 (GPS)  ──5027──▶  ingest container (tracker-backend/)
   container from `public/`.
 
 Deployment is `docker compose up -d --build` with
-[`docker-compose.yml`](docker-compose.yml) at the repository root (e.g. via
-Portainer on the target server). Details in
+[`docker-compose.yml`](docker-compose.yml) at the repository root. In
+production this is a Portainer stack built with the "Repository" method from
+`main`. Merging does not deploy: a deploy happens only when the stack's
+webhook is called from the home network (its URL is kept privately). After a
+deploy, More → Status → App shows the new build number and commit. Details in
 [`app-backend/README.md`](app-backend/README.md) and
 [`tracker-backend/README.md`](tracker-backend/README.md).
 [`cloudflared/`](cloudflared/) holds an optional Cloudflare Tunnel setup for
