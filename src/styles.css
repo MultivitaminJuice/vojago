@@ -36,6 +36,7 @@
     --color-route-casing: rgba(10, 25, 25, .34);
     --shadow-overlay: 0 1px 2px rgba(12, 30, 28, .06), 0 8px 24px rgba(12, 30, 28, .10);
     --shadow-dialog: 0 24px 70px rgba(10, 22, 20, .28);
+    --color-scrim: rgba(10, 22, 20, .45); /* dims the page behind a dialog (CMP-DIALOG) */
 
     --font-family-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-family-mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -78,6 +79,7 @@
       --color-map-water: #163e50; --color-map-line: #1c3a3c; --color-map-road: #1d3538;
       --color-route-casing: rgba(0, 0, 0, .55);
       --shadow-dialog: 0 24px 70px rgba(0, 0, 0, .6);
+      --color-scrim: rgba(0, 0, 0, .6);
     }
   }
   :root[data-theme="dark"] {
@@ -102,6 +104,7 @@
     --color-map-water: #163e50; --color-map-line: #1c3a3c; --color-map-road: #1d3538;
     --color-route-casing: rgba(0, 0, 0, .55);
     --shadow-dialog: 0 24px 70px rgba(0, 0, 0, .6);
+    --color-scrim: rgba(0, 0, 0, .6);
   }
 
   /* Spacing is on the 4 px grid (--space-*) and radii come from --radius-* (TOK-SPACE-1,
@@ -995,14 +998,6 @@
   .tag-ablage-reihe { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 2px var(--space-1); scrollbar-width: none; }
   .tag-ablage-reihe::-webkit-scrollbar { display: none; }
   .photo-thumb.klein { flex: none; width: 60px; cursor: pointer; }
-  .tag-loeschen { margin: var(--space-1) 0 var(--space-3); padding: var(--space-3); border: 1px solid color-mix(in srgb, var(--color-danger-text) 45%, var(--color-border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-danger-text) 8%, var(--color-bg-surface)); }
-  .tag-loeschen-kopf { display: flex; gap: var(--space-3); align-items: center; }
-  .tag-loeschen-kopf img { flex: none; width: 64px; height: 64px; border-radius: var(--radius-lg); object-fit: cover; }
-  .tag-loeschen-kopf b { display: block; font-size: var(--font-size-body); }
-  .tag-loeschen-kopf span { display: block; margin-top: 2px; color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: 1.35; }
-  .tag-loeschen-knoepfe { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
-  .tag-loeschen-knoepfe button { flex: 1; min-height: 46px; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-bg-surface-2); color: var(--color-text); font: inherit; font-size: var(--font-size-body); font-weight: 700; cursor: pointer; }
-  .tag-loeschen-knoepfe button.gefahr { border-color: var(--color-danger-text); background: var(--color-danger-text); color: #fff; }
   .tag-fotos .photo-thumb, .photo-thumb.klein { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .tag-fotos .photo-thumb img, .photo-thumb.klein img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
   .photo-thumb.zieht { opacity: .3; }
@@ -1151,6 +1146,25 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .toast-item { transition: opacity var(--duration-base) linear; transform: none; }
+  }
+
+  /* ---------- Dialogs (CMP-DIALOG, INT-4, INT-6): phone sheet from the bottom, from 600 px centred ---------- */
+  .dialog { margin: auto auto 0; width: 100%; max-width: none; padding: 0; border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-bg-surface); color: var(--color-text); box-shadow: var(--shadow-dialog); font-family: var(--font-family-sans); }
+  .dialog::backdrop { background: var(--color-scrim); }
+  .dialog-body { padding: var(--space-6) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); }
+  .dialog-media { margin-bottom: var(--space-3); }
+  .dialog-media img { display: block; width: 96px; height: 96px; border-radius: var(--radius-lg); object-fit: cover; }
+  .dialog-title { margin: 0; font-size: var(--font-size-title); line-height: 1.3; }
+  .dialog-text { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-body); line-height: 1.45; white-space: pre-line; }
+  .dialog-actions { display: flex; gap: var(--space-3); margin-top: var(--space-6); }
+  .dialog-actions .btn { flex: 1; min-height: var(--size-target); font-size: var(--font-size-body); }
+  .btn.danger { background: var(--color-danger-bg); color: var(--color-danger-text); border-color: var(--color-danger-text); }
+  @media (min-width: 600px) {
+    .dialog { margin: auto; width: calc(100% - 2 * var(--space-6)); max-width: 480px; border-radius: var(--radius-lg); }
+    .dialog-body { padding: var(--space-6); }
+    .dialog-actions { justify-content: flex-end; }
+    .dialog-actions .btn { flex: none; min-width: 120px; padding: var(--space-2) var(--space-4); }
   }
 
   /* ---------- Als installierte App: volle Höhe, sichere Bereiche ---------- */

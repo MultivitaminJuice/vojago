@@ -8,6 +8,7 @@ import { state, trip, diaryEntryFor, diaryPhotos, upsertPhoto, removePhoto } fro
 import { storeDiaryEntry, dropDiaryEntry, isCentral } from "../store.js";
 import { photoUrl, uploadPhoto, deletePhoto } from "../api.js";
 import { compressPhoto } from "../ui/photo.js";
+import { confirmDialog } from "../ui/dialog.js";
 import { localDayKey } from "../day-utils.js";
 import { draggable } from "../drag.js";
 import {
@@ -78,22 +79,16 @@ export function initDiaryEditor({ onChange, onOpen }) {
   $("#tag-blocks").addEventListener("dragover", blockForeignDrop);
   $("#tag-blocks").addEventListener("drop", blockForeignDrop);
 
-  let deleteArmed = null;
-  $("#tag-delete").addEventListener("click", async (e) => {
-    const button = e.currentTarget;
+  $("#tag-delete").addEventListener("click", async () => {
     if (!current?.id) return;
-    // Two steps instead of a confirm dialog: first "Wirklich löschen?", then delete.
-    if (!deleteArmed) {
-      button.textContent = "Wirklich löschen?";
-      deleteArmed = setTimeout(() => {
-        deleteArmed = null;
-        button.textContent = "Eintrag löschen";
-      }, 4000);
-      return;
-    }
-    clearTimeout(deleteArmed);
-    deleteArmed = null;
-    button.textContent = "Eintrag löschen";
+    // Irreversible, one object: confirmation dialog (INT-4 level 2), not a second tap.
+    const sure = await confirmDialog({
+      title: "Eintrag löschen?",
+      text: "Der Eintrag und seine Fotos werden endgültig gelöscht und lassen sich nicht zurückholen.",
+      confirmLabel: "Endgültig löschen",
+      danger: true,
+    });
+    if (!sure || !current?.id) return;
     const { tripId, dayKey, id } = current;
     writeJson(draftKey(tripId, dayKey), null);
     current = null;
@@ -129,7 +124,6 @@ export function openDiaryEditor({ tripId, dayKey = null }) {
 function load(tripId, dayKey) {
   const entry = diaryEntryFor(tripId, dayKey);
   current = { tripId, dayKey, id: entry?.id || null };
-  deleteQuestion = null;
   $("#tag-day").value = dayKey;
   const copyBlocks = (liste) => JSON.parse(JSON.stringify(liste));
   let start = entry ? copyBlocks(entry.blocks) : [];
@@ -196,7 +190,6 @@ let activeSpot = { block: null, offset: 0 };
 // The drawn blocks (for finding the target while dragging): { block, root, field?, group? }
 let rows = [];
 let drag = null;
-let deleteQuestion = null; // tray photo currently asking "delete for good?"
 
 const photoIds = () => (current?.id ? diaryPhotos(current.id).map((p) => p.id) : []);
 
@@ -269,56 +262,35 @@ function draw() {
           on: { click: choosePhotos },
         }),
       ]),
-      tray.includes(deleteQuestion)
-        ? deleteDialog(deleteQuestion)
-        : tray.length
-          ? el("div.tag-ablage", {}, [
-              el("small.tag-hinweis", {
-                text: "Antippen: an den Cursor · Halten und ziehen: an eine Stelle",
-              }),
-              el("div.tag-ablage-reihe", {}, tray.map(trayPhoto)),
-            ])
-          : null,
+      tray.length
+        ? el("div.tag-ablage", {}, [
+            el("small.tag-hinweis", {
+              text: "Antippen: an den Cursor · Halten und ziehen: an eine Stelle",
+            }),
+            el("div.tag-ablage-reihe", {}, tray.map(trayPhoto)),
+          ])
+        : null,
     ]),
   );
   render(box, node);
 }
 
-/** Question before deleting for good: large, with the photo, so nothing disappears by accident. */
-function deleteDialog(id) {
-  const close = () => {
-    deleteQuestion = null;
-    draw();
-  };
-  return el("div.tag-loeschen", { role: "alertdialog", "aria-label": "Foto löschen?" }, [
-    el("div.tag-loeschen-kopf", {}, [
-      el("img", { src: photoUrl(id), alt: "" }),
-      el("div", {}, [
-        el("b", { text: "Foto endgültig löschen?" }),
-        el("span", {
-          text: "Es verschwindet auch aus dem Konto und lässt sich nicht zurückholen.",
-        }),
-      ]),
-    ]),
-    el("div.tag-loeschen-knoepfe", {}, [
-      el("button", { type: "button", text: "Abbrechen", on: { click: close } }),
-      el("button.gefahr", {
-        type: "button",
-        text: "Löschen",
-        on: {
-          click: () => {
-            deleteQuestion = null;
-            deletePhotoForGood(id);
-          },
-        },
-      }),
-    ]),
-  ]);
+/** Question before deleting for good, with the photo, so nothing disappears by accident
+ * (CMP-DIALOG, INT-4 level 2). */
+async function askDeletePhoto(id) {
+  const sure = await confirmDialog({
+    title: "Foto endgültig löschen?",
+    text: "Es verschwindet auch aus dem Konto und lässt sich nicht zurückholen.",
+    confirmLabel: "Endgültig löschen",
+    danger: true,
+    media: el("img", { src: photoUrl(id), alt: "" }),
+  });
+  if (sure) deletePhotoForGood(id);
 }
 
 /** A tray photo: tapping places it at the cursor, holding and dragging puts it anywhere. */
 function trayPhoto(id) {
-  // Gone for good — so only after the question (see deleteQuestion in draw).
+  // Gone for good — so only after the question (askDeletePhoto).
   const deleteButton = el("button", {
     type: "button",
     "aria-label": "Foto löschen",
@@ -326,8 +298,7 @@ function trayPhoto(id) {
     on: {
       click: (e) => {
         e.stopPropagation();
-        deleteQuestion = id;
-        draw();
+        askDeletePhoto(id);
       },
     },
   });

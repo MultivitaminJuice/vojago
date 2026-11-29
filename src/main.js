@@ -45,7 +45,7 @@ import {
 import { startGuestView, showGuestTrip, loadGuestLivePosition, loadGuestRoute } from "./guest.js";
 import { weatherLine } from "./store.js";
 import { distanceKm } from "./geo.js";
-import { mayLeave } from "./ui/dirty-guard.js";
+import { hasUnsavedChanges, mayLeave } from "./ui/dirty-guard.js";
 import * as mapview from "./mapview.js";
 import { createSheet, wireEscape } from "./ui/sheets.js";
 import { sharePlace, shareTrip } from "./ui/share.js";
@@ -233,7 +233,12 @@ function aktualisiereKarteJetzt() {
 function go(name) {
   if (tabsGesperrt.has(name)) return;
   const aktuell = tabs.find((t) => t.getAttribute("aria-selected") === "true")?.dataset.view;
-  if (aktuell !== name && !mayLeave()) return;
+  // INT-6: with an unsaved change, ask first ("Änderungen verwerfen?") and switch only after
+  // "Verwerfen"; the dialog answers asynchronously, so the switch runs again then.
+  if (aktuell !== name && hasUnsavedChanges()) {
+    mayLeave().then((ok) => ok && go(name));
+    return;
+  }
   // Erneuter Klick auf den bereits aktiven Tab setzt ihn auf seine
   // Standardansicht zurück, statt einfach nichts zu tun (Nutzerwunsch,
   // 18. August 2026) — z. B. um von einer einzelnen Fahrt auf der Karte
@@ -575,7 +580,10 @@ const morePanels = $$("#view-mehr .more-panel");
 function showMorePanel(name) {
   const aktuell = moreTabs.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset
     .morePanel;
-  if (aktuell && aktuell !== name && !mayLeave()) return;
+  if (aktuell && aktuell !== name && hasUnsavedChanges()) {
+    mayLeave().then((ok) => ok && showMorePanel(name)); // INT-6, see go()
+    return;
+  }
   moreTabs.forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.morePanel === name));
   });
