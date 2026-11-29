@@ -861,7 +861,7 @@ export function renderVehicles() {
           ]),
         ]),
         index === state.activeVehicle
-          ? el("div.sub", { text: "aktiv", style: { fontSize: "11px" } })
+          ? el("div.sub", { text: "aktiv", style: { fontSize: "var(--font-size-caption)" } })
           : null,
       ]),
       state.vehicles.length > 1
