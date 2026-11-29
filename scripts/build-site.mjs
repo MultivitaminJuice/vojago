@@ -175,7 +175,6 @@ const html = `<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${APP_NAME}">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>html,body{margin:0;padding:0;overscroll-behavior-y:none}</style>
 </head>
 <body>
 ${shell}

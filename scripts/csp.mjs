@@ -24,9 +24,9 @@ export function buildCsp(html) {
   return [
     "default-src 'self'",
     `script-src 'self' ${inlineScriptHashes(html).join(" ")}`.trim(),
-    // Exception SEC-9 / UI-4: inline styles remain until Phase 3 moves them into the
-    // stylesheet; then 'unsafe-inline' is removed here.
-    "style-src 'self' 'unsafe-inline'",
+    // No inline styles (UI-4, WEB-4): runtime values are set through the CSSOM, which
+    // style-src does not restrict.
+    "style-src 'self'",
     `img-src 'self' data: blob: ${MAP_TILE_HOSTS.join(" ")}`,
     `connect-src 'self' ${MAP_TILE_HOSTS.join(" ")}`,
     "worker-src 'self' blob:",
