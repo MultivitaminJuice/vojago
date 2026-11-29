@@ -13,6 +13,7 @@ import { el, render, toast, $ } from "../dom.js";
 import { photoUrl, uploadPhoto, deletePhoto } from "../api.js";
 import { upsertPhoto, removePhoto } from "../state.js";
 import { compressPhoto } from "./photo.js";
+import { confirmDialog } from "./dialog.js";
 import { showPhotos } from "./photo-lightbox.js";
 
 /**
@@ -51,6 +52,14 @@ export function wirePhotoGallery({ galleryId, inputId, addBtnId }) {
             text: "✕",
             on: {
               click: async () => {
+                const sure = await confirmDialog({
+                  title: "Foto endgültig löschen?",
+                  text: "Es verschwindet auch aus dem Konto und lässt sich nicht zurückholen.",
+                  confirmLabel: "Endgültig löschen",
+                  danger: true,
+                  media: el("img", { src: slides[i].url, alt: "" }),
+                });
+                if (!sure) return; // INT-4 level 2
                 const before = photos.slice();
                 photos = photos.filter((x) => x.id !== p.id);
                 removePhoto(p.id);

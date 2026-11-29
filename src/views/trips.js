@@ -32,6 +32,7 @@ import {
 } from "../api.js";
 import { weatherLine } from "../store.js";
 import { wireInlineEdit } from "../ui/inline-edit.js";
+import { confirmDialog } from "../ui/dialog.js";
 import { miniRoute, elevationProfile, speedProfile, niceScale } from "./charts.js";
 import { dateField } from "../ui/calendar.js";
 import {
@@ -424,6 +425,15 @@ async function reiseFortsetzen(knopf, id, danach) {
 }
 
 async function reiseLoeschen(knopf, id, danach) {
+  // Irreversible: the database also deletes the trip's diary entries and their photos
+  // (ON DELETE CASCADE in db/schema.sql), so ask first (INT-4 level 2).
+  const sure = await confirmDialog({
+    title: "Reise löschen?",
+    text: `„${trip(id)?.name || "Diese Reise"}“ wird endgültig gelöscht, mit allen Tagebucheinträgen und Fotos der Reise. Fahrten und Orte bleiben erhalten.`,
+    confirmLabel: "Endgültig löschen",
+    danger: true,
+  });
+  if (!sure) return;
   if (!isCentral()) {
     deleteTrip(id);
     renderTrips();
