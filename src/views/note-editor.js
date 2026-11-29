@@ -109,7 +109,7 @@ export function openNoteEditor(note) {
       style: {
         color: "var(--color-text-muted)",
         fontFamily: "var(--font-family-mono)",
-        fontSize: "11px",
+        fontSize: "var(--font-size-caption)",
       },
     }),
     el("span", {
@@ -118,7 +118,7 @@ export function openNoteEditor(note) {
         marginLeft: "auto",
         color: "var(--color-text-muted)",
         fontFamily: "var(--font-family-mono)",
-        fontSize: "11px",
+        fontSize: "var(--font-size-caption)",
       },
     }),
     note.weather
