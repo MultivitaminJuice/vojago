@@ -46,3 +46,37 @@ test("Dialog: ungespeicherte Änderung fragt vor dem Verlassen", async ({ page }
   await expect(ask).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Karte" })).toHaveAttribute("aria-selected", "true");
 });
+
+// INT-4 level 2: deleting a trip is irreversible (its diary goes with it), so it asks first.
+// "Abbrechen" keeps the trip, "Endgültig löschen" removes it.
+test("Dialog: Reise löschen fragt vorher", async ({ page }) => {
+  page.on("dialog", (d) => {
+    throw new Error(`native dialog opened: ${d.message()}`);
+  });
+  await page.route("**/api/**", (route) =>
+    route.request().url().endsWith("/api/auth/me")
+      ? route.fulfill({ contentType: "application/json", body: "{" })
+      : route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "nicht angemeldet" }),
+        }),
+  );
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Reisen" }).click();
+  await page.locator("#view-reise").getByRole("button", { name: "Bearbeiten" }).first().click();
+  const name = await page.locator("#trip-name").inputValue();
+
+  const ask = page.getByRole("alertdialog", { name: "Reise löschen?" });
+  await page.getByRole("button", { name: "Reise löschen" }).click();
+  await expect(ask).toContainText(name);
+  await ask.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator("#trip-name")).toHaveValue(name);
+
+  await page.getByRole("button", { name: "Reise löschen" }).click();
+  await ask.getByRole("button", { name: "Endgültig löschen" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Reise gelöscht" })).toBeVisible();
+});

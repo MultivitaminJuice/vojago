@@ -15,6 +15,7 @@ import {
   collectPreferences,
 } from "../state.js";
 import { wireInlineEdit } from "../ui/inline-edit.js";
+import { confirmDialog } from "../ui/dialog.js";
 import {
   health,
   isConfigured,
@@ -342,6 +343,13 @@ async function renderUsersList() {
                 title: "Löschen",
                 on: {
                   click: async () => {
+                    const sure = await confirmDialog({
+                      title: "Nutzer löschen?",
+                      text: `Das Konto „${u.username}“ wird endgültig gelöscht und kann sich nicht mehr anmelden.`,
+                      confirmLabel: "Endgültig löschen",
+                      danger: true,
+                    });
+                    if (!sure) return; // INT-4 level 2
                     try {
                       await deleteUser(u.id);
                       toast("Nutzer gelöscht");
