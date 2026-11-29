@@ -25,7 +25,7 @@ test("parseLiveBuild reads the Build row of the delivered page", () => {
     commit: "e24ffe0",
     source: null,
   });
-  // Portainer CE: no build number, only the content identifier
+  // a build without BUILD_NUMBER/BUILD_COMMIT: only the content identifier
   assert.deepEqual(parseLiveBuild("<div><span>Build</span><b>3aa240370dd7e36a45e5</b></div>"), {
     label: "3aa240370dd7e36a45e5",
     number: null,

@@ -1,8 +1,8 @@
-// Fingerprint over every source file that goes into the production images (ES-ADR-016).
+// Fingerprint over every source file that goes into the production images (ES-ADR-017).
 //
 // The build shows it in More → Status → App, and scripts/deploy.mjs computes the same value
-// from the commit it deploys. Portainer CE builds from a clone without .git and passes no
-// build number, so this is how a deploy can confirm that exactly this source is live.
+// from the commit it deploys. Since ES-ADR-018 the app also shows build number and commit;
+// the fingerprint stays as an additional identifier.
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";

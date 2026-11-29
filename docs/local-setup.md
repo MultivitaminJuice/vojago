@@ -13,7 +13,7 @@ you work with all of it locally and makes it hard to push any of it by mistake.
 | Working diary, deploy notes with real hosts | no | `local/docs/` |
 | Copy of a real database | no | `local/data/` |
 | Your blocklist of sensitive terms | no | `local/denylist.txt` |
-| Secrets (VAPID keys, tokens, map key) | never — environment variables / Portainer | |
+| Secrets (VAPID keys, tokens, map key) | never — project variables in Arcane, CI secrets | |
 
 ## One-time setup per clone
 
@@ -65,6 +65,6 @@ tests check the same thing — the place just can no longer be recognised.
 - No real places, addresses, device IDs, private host names or e-mail addresses
   in code, comments, tests or commit messages. Write neutrally ("a stop on a
   country road").
-- Secrets only as environment variables (`CARTO_API_KEY` at build time; VAPID
+- Secrets only as environment variables (`CARTO_API_KEY` as a runtime variable of the app, or at build time for local work; VAPID
   keys etc. on the server), never in the repository.
 - Private notes and anything with real hosts go to `local/docs/`.
