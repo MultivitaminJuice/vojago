@@ -49,6 +49,8 @@
     --size-target: 44px; --size-control: 44px;
     --size-icon-sm: 16px; --size-icon-md: 20px; --size-icon-lg: 24px;
     --size-content-narrow: 720px; --size-content-wide: 1200px;
+    /* Breakpoints (TOK-BP-1): sm 600 px, md 840 px, lg 1200 px. Media queries cannot read
+       custom properties, so these three values are written in the queries, min-width only. */
     --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 300ms;
     --easing-standard: cubic-bezier(.2, 0, 0, 1);
 
@@ -109,10 +111,10 @@
   html, body { width: 100%; min-height: 100%; background: var(--color-bg-backdrop); color: var(--color-text); overflow: hidden; }
   .stage { min-height: var(--app-h, 100dvh); background: var(--color-bg-backdrop); color: var(--color-text); font-family: var(--font-family-sans); display: flex; justify-content: center; align-items: stretch; overflow: hidden; }
   .phone { width: 100%; max-width: 480px; min-height: 0; background: var(--color-bg-page); position: relative; display: flex; }
-  .screen { position: relative; flex: 1; min-height: var(--app-h, 100dvh); background: var(--color-bg-page); overflow: hidden; display: flex; flex-direction: column; border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
-  @media (max-width: 481px) { .screen { border: 0; } }
+  .screen { position: relative; flex: 1; min-height: var(--app-h, 100dvh); background: var(--color-bg-page); overflow: hidden; display: flex; flex-direction: column; }
+  @media (min-width: 600px) { .screen { border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); } }
 
-  .appbar { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-1); background: var(--color-bg-page); z-index: 20; }
+  .appbar { display: flex; align-items: center; gap: var(--space-2); padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-1); background: var(--color-bg-page); z-index: 20; }
   .brand { display: flex; align-items: center; gap: var(--space-2); }
   .brand .logo { width: 30px; height: 30px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-surface)); display: grid; place-items: center; }
   .brand .logo svg { width: 20px; height: 20px; }
@@ -120,10 +122,10 @@
   .brand .txt b { font-size: var(--font-size-body); line-height: 1.08; letter-spacing: -.01em; }
   .brand .txt > span:not(.nameline) { font-size: var(--font-size-caption); color: var(--color-text-muted); margin-top: var(--space-1); }
   .appbar .spacer { flex: 1; }
-  .livepill { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-size-caption); color: var(--color-text-secondary); background: var(--color-bg-surface-2); border: 1px solid var(--color-border); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); }
+  .livepill { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-family-mono); font-size: var(--font-size-caption); color: var(--color-text-secondary); background: var(--color-bg-surface-2); border: 1px solid var(--color-border); padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success-text); animation: ping 2.2s infinite; }
   @keyframes ping { 0%{box-shadow:0 0 0 0 rgba(35,178,109,.45)} 70%{box-shadow:0 0 0 7px rgba(35,178,109,0)} 100%{box-shadow:0 0 0 0 rgba(35,178,109,0)} }
-  .bell { position: relative; width: 34px; height: 34px; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-bg-surface); color: var(--color-text); display: grid; place-items: center; cursor: pointer; }
+  .bell { position: relative; width: 32px; height: 32px; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-bg-surface); color: var(--color-text); display: grid; place-items: center; cursor: pointer; }
   .bell svg { width: 18px; height: 18px; }
   .bell .badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; border-radius: var(--radius-md); background: var(--color-danger-text); color: #fff; font-size: var(--font-size-caption); font-weight: 700; display: grid; place-items: center; padding: 0 var(--space-1); }
   .nav-toggle { display: none; width: 38px; height: 38px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-surface); color: var(--color-text-secondary); place-items: center; cursor: pointer; }
@@ -575,7 +577,7 @@
     background: rgba(0,0,0,.4); color: #fff; font-size: var(--font-size-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   .daily-wrap.hidden { display: none; }
   .brand .txt { min-width: 0; }
-  .nameline { display: flex; align-items: center; gap: var(--space-2); line-height: 1; white-space: nowrap; color: var(--color-text); }
+  .nameline { display: flex; align-items: center; gap: var(--space-1); line-height: 1; white-space: nowrap; color: var(--color-text); }
   .brand .txt .nameline { margin-top: 0; }
   .nameline em { font-style: normal; font-size: var(--font-size-small); font-weight: 750; letter-spacing: 0; color: var(--color-text-secondary); }
   .vehline { display: block; margin-top: var(--space-1); font: inherit; font-size: var(--font-size-small); color: var(--color-text-muted); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -745,7 +747,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------- Desktop: volle Fensterfläche, Seitennavigation ---------- */
-  @media (min-width: 900px) {
+  @media (min-width: 840px) {
     .phone { max-width: none; }
     .screen {
       border: 0;
@@ -788,7 +790,6 @@
     /* Reisen und Logbuch füllen wie die Karte die ganze Breite; die Inhalte ordnen sich in Spalten an,
        der Text in den Karten bleibt dabei in lesbarer Breite. */
     #view-reise .pad, #view-logbuch .pad { max-width: none; }
-    .travel-detail:has(#route-summary-panel > *) { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 0 var(--space-6); align-items: start; }
     #trip-segment { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 var(--space-4); align-items: start; }
     #trip-segment > .trip-actions, #trip-segment > .callout { grid-column: 1 / -1; }
     .jt-spalten { display: flex; align-items: flex-start; gap: var(--space-4); }
@@ -823,7 +824,10 @@
     .view { transition: right .28s cubic-bezier(.2,.7,.2,1); }
     .screen:has(.sheet.show) .view { right: min(520px, 46vw); }
   }
-  @media (min-width: 1400px) {
+  @media (min-width: 1200px) {
+    /* Facts and charts side by side only from lg: between md and lg the column for the charts
+       would be cut off next to the side navigation (LAY-5, RES-3). */
+    .travel-detail:has(#route-summary-panel > *) { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 0 var(--space-6); align-items: start; }
     .pad { max-width: 900px; }
     #view-reise .pad, #view-logbuch .pad { max-width: none; }
   }
@@ -1146,13 +1150,11 @@
   /* ---------- Kopfzeile auf schmalen Geräten ---------- */
   .appbar { padding-left: max(var(--space-4), env(safe-area-inset-left)); padding-right: max(var(--space-4), env(safe-area-inset-right)); }
   .brand .txt { min-width: 0; overflow: hidden; }
-  @media (max-width: 430px) {
-    .nameline { gap: var(--space-1); }
-    .nameline em { display: inline; font-size: var(--font-size-small); letter-spacing: 0; }
-    .brand .txt b { font-size: var(--font-size-body); }
-    .appbar { gap: var(--space-2); }
-    .bell { width: 32px; height: 32px; }
-    .livepill { padding: var(--space-1) var(--space-2); }
+  @media (min-width: 600px) {
+    .nameline { gap: var(--space-2); }
+    .appbar { gap: var(--space-3); }
+    .bell { width: 34px; height: 34px; }
+    .livepill { padding: var(--space-1) var(--space-3); }
   }
 
   /* ---------- Passwort sichtbar machen ---------- */
