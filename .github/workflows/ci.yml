@@ -48,10 +48,10 @@ jobs:
       - name: Build app
         run: npm run build
 
-      # The production images, built exactly as Portainer builds them, so a broken image fails
-      # here and never reaches a deploy (failed deploy 2026-11-28, ES-ADR-015).
+      # Both images from this checkout, so a broken image fails the pull request and never
+      # reaches a deploy (failed deploy 2026-11-28, LL-049).
       - name: Build Docker images
-        run: docker compose build
+        run: docker compose -f docker-compose.yml -f docker-compose.build.yml build
 
       - name: Install browser for smoke tests
         run: npx playwright install --with-deps chromium
@@ -70,3 +70,43 @@ jobs:
 
       - name: Audit full toolchain
         run: npm audit --audit-level=high
+
+  # Production images for every commit on main (ES-ADR-018, docs/decisions/ADR-004). Arcane pulls
+  # them; nothing is built on the server. Tags: the short commit and "main".
+  images:
+    name: Build and publish images
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One run at a time and in order, so an older commit never overwrites the "main" tag.
+    concurrency:
+      group: images-main
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout with full history (build number = number of commits)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push app and ingest
+        run: |
+          set -euo pipefail
+          number=$(git rev-list --count HEAD)
+          commit=$(git rev-parse --short=7 HEAD)
+          registry=ghcr.io/multivitaminjuice
+          for service in app ingest; do
+            if [ "$service" = app ]; then dockerfile=app-backend/Dockerfile; else dockerfile=tracker-backend/Dockerfile; fi
+            docker buildx build --platform linux/amd64 --file "$dockerfile" \
+              --build-arg BUILD_NUMBER="$number" --build-arg BUILD_COMMIT="$commit" \
+              --label org.opencontainers.image.source=https://github.com/MultivitaminJuice/vojago \
+              --tag "$registry/vojago-$service:$commit" --tag "$registry/vojago-$service:main" \
+              --push .
+          done
+          echo "Published build $number · $commit"

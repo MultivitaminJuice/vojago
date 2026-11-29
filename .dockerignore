@@ -1,5 +1,5 @@
 # Keep the build context to the repository's own source (ES-ADR-016): no dependencies, build
-# output, private data or git metadata. Portainer's clone has none of these anyway; CI has.
+# output, private data or git metadata (the CI checkout contains all of them).
 .git
 node_modules
 **/node_modules
