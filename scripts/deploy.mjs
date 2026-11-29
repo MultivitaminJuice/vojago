@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// The only way to put VOJAĜO live (ES-ADR-012, ES-ADR-016, ES-ADR-017, docs/decisions/ADR-003).
+// The only way to put VOJAĜO live (ES-ADR-012, ES-ADR-016, ES-ADR-018, docs/decisions/ADR-004).
 //
 //   npm run deploy
 //
-// 1. checks: branch main, nothing uncommitted, pushed, format/lint/types and tests green
+// 1. checks: branch main, nothing uncommitted, pushed, format/lint/types and tests green;
+//    the CI run for the commit is green (waits while it runs) and both images with the
+//    commit's tag exist on ghcr.io
 // 2. shows what is live and what goes live; warns on database, image or stack changes
 // 3. asks for the word "deploy"
-// 4. calls the deploy webhook of the project (Arcane: Git sync and rebuild)
-// 5. polls the app until it shows the source fingerprint of the commit (API-6, ES-ADR-017),
-//    otherwise exits with 1
+// 4. calls the deploy webhook of the project (Arcane: Git sync, pull images, redeploy)
+// 5. polls the app until it shows exactly this commit ("Build <number> · <commit>", API-6),
+//    otherwise exits with 1; the source fingerprint (ES-ADR-017) is shown as well
 //
 // Settings come from local/deploy.env (git-ignored; template in local.example/). The webhook
 // URL is a secret and is never printed.
@@ -21,12 +23,15 @@ import { connect as connectTcp } from "node:net";
 import { connect as connectTls } from "node:tls";
 import { fileURLToPath } from "node:url";
 import {
+  ciState,
+  githubRepo,
   isPrivateHost,
   normalizeFingerprint,
   parseEnvFile,
   parseLiveBuild,
   riskyChanges,
 } from "./deploy-lib.mjs";
+import { checkRuns, imageExists } from "./deploy-remote.mjs";
 import { FINGERPRINT_PATHS, fingerprint } from "./source-fingerprint.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -40,6 +45,11 @@ const POLL_INTERVAL_MS = 10_000;
 // Arcane answers 202 before the build starts, and both images are rebuilt; the first deploys
 // show how long that takes. DEPLOY_TIMEOUT_MINUTES in local/deploy.env overrides it.
 const DEFAULT_TIMEOUT_MINUTES = 20;
+// How long to wait for the CI run of the commit (tests plus both images take a few minutes).
+const CI_TIMEOUT_MS = 30 * 60_000;
+const CI_POLL_MS = 15_000;
+// Images the CI publishes per commit: ghcr.io/<owner>/<repo>-<service> (ES-ADR-018).
+const IMAGE_SERVICES = ["app", "ingest"];
 
 const fail = (message) => {
   console.error(`\n✗ ${message}`);
@@ -86,6 +96,20 @@ run("tests", "npm", ["test", "--silent"]);
 run("app-backend tests", "npm", ["--prefix", "app-backend", "test", "--silent"]);
 run("tracker-backend tests", "npm", ["--prefix", "tracker-backend", "test", "--silent"]);
 
+// DEPLOY_GITHUB_REPO only for testing the script from a clone whose origin is not GitHub.
+const repo = process.env.DEPLOY_GITHUB_REPO || githubRepo(git("remote", "get-url", "origin"));
+if (!repo) fail("origin is not a GitHub repository; the CI status cannot be checked.");
+const sha = git("rev-parse", "HEAD");
+const shortSha = git("rev-parse", "--short=7", "HEAD");
+await waitForCi(repo, sha);
+for (const service of IMAGE_SERVICES) {
+  const image = `ghcr.io/${repo.toLowerCase()}-${service}:${shortSha}`;
+  if (!(await imageExists(image))) {
+    fail(`${image} does not exist. The CI did not publish it; nothing was deployed.`);
+  }
+  console.log(`  image ${image} … found`);
+}
+
 // ---------- 2. what goes live ----------
 const next = {
   number: Number(git("rev-list", "--count", "HEAD")),
@@ -94,15 +118,15 @@ const next = {
 };
 const live = await liveBuild();
 const last = readLastDeploy();
-// The app shows the commit only when the build got it; otherwise the last deploy record
-// tells which commit has the source fingerprint that is live.
+// The app shows its commit (ES-ADR-018); for an older build without it, the last deploy
+// record tells which commit has the source fingerprint that is live.
 const liveCommit =
   live?.commit ?? (live?.source && last?.source === live.source ? last.commit : null);
 console.log(
-  `\n2. Live: ${live ? `source ${live.source ?? "unknown"}${liveCommit ? ` (commit ${liveCommit})` : ""}` : "not reachable"}`,
+  `\n2. Live: ${live ? `Build ${live.label}${!live.commit && liveCommit ? ` (commit ${liveCommit})` : ""}` : "not reachable"}`,
 );
-console.log(`   New:  source ${next.source} (commit ${next.commit})`);
-if (live?.source === next.source) fail("This source is already live.");
+console.log(`   New:  Build ${next.number} · ${next.commit} (source ${next.source})`);
+if (live?.commit === next.commit) fail("This commit is already live.");
 
 let files = [];
 if (liveCommit && hasCommit(liveCommit)) {
@@ -148,32 +172,64 @@ if (status < 200 || status >= 300) {
       "for a private repository a valid Git token).",
   );
 }
-console.log(`   The webhook answered ${status}; the project now pulls origin/main and builds.`);
+console.log(`   The webhook answered ${status}; the project now pulls the new images.`);
 
 // ---------- 5. verify ----------
-console.log(`\n5. Waiting until ${env.APP_URL} shows source ${next.source} …`);
+console.log(`\n5. Waiting until ${env.APP_URL} shows Build ${next.number} · ${next.commit} …`);
 const deadline = Date.now() + POLL_TIMEOUT_MS;
 let seen = live;
 while (Date.now() < deadline) {
   await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   seen = await liveBuild();
-  if (seen?.source === next.source) {
+  if (seen?.commit === next.commit) {
     writeFileSync(
       LAST_DEPLOY,
       `${JSON.stringify({ commit: next.commit, source: next.source, at: new Date().toISOString() }, null, 2)}\n`,
     );
-    console.log(`\n✓ Live: source ${seen.source} = commit ${next.commit}`);
+    console.log(`\n✓ Live: Build ${seen.label} (source ${seen.source ?? "unknown"})`);
+    if (seen.source && seen.source !== next.source) {
+      console.log(
+        `  Note: the source fingerprint differs from the local one (${next.source}); check ` +
+          "FINGERPRINT_PATHS in scripts/source-fingerprint.mjs against the Dockerfiles.",
+      );
+    }
     process.exit(0);
   }
   output.write(".");
 }
 fail(
   `Not confirmed after ${POLL_TIMEOUT_MS / 60_000} minutes; the app shows ` +
-    `${seen ? `source ${seen.source ?? "unknown"}` : "nothing (not reachable)"}. Look at the ` +
-    "project in Arcane: a failed build or a container that does not start.",
+    `${seen ? `Build ${seen.label}` : "nothing (not reachable)"}. Look at the project in ` +
+    "Arcane: images not pulled, or a container that does not start.",
 );
 
 // ---------- helpers ----------
+/** Waits while the CI run of the commit is in progress; fails on a red or missing run. */
+async function waitForCi(repository, commit) {
+  const until = Date.now() + CI_TIMEOUT_MS;
+  let shown = "";
+  for (;;) {
+    let runs;
+    try {
+      runs = checkRuns(repository, commit);
+    } catch {
+      fail("The CI status could not be read (is the GitHub CLI `gh` installed and logged in?).");
+    }
+    const { state, detail } = ciState(runs);
+    if (state === "success") {
+      console.log(`  CI for ${commit.slice(0, 7)} … green`);
+      return;
+    }
+    if (state === "failure")
+      fail(`The CI for this commit failed (${detail}); nothing was deployed.`);
+    if (Date.now() > until)
+      fail(`The CI did not finish in time (${detail}); nothing was deployed.`);
+    if (detail !== shown) console.log(`  CI for ${commit.slice(0, 7)} … waiting (${detail})`);
+    shown = detail;
+    await new Promise((resolve) => setTimeout(resolve, CI_POLL_MS));
+  }
+}
+
 async function liveBuild() {
   try {
     const response = await fetch(new URL(`/?deploycheck=${Date.now()}`, env.APP_URL));

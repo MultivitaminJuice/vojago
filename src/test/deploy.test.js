@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ciState,
+  githubRepo,
   isPrivateHost,
   normalizeFingerprint,
   parseEnvFile,
@@ -83,4 +85,28 @@ test("riskyChanges flags database, images and stack configuration", () => {
 
 test("normalizeFingerprint ignores separators and case", () => {
   assert.equal(normalizeFingerprint("AB:cd:01"), "abcd01");
+});
+
+test("ciState: success only when every required job succeeded", () => {
+  const ok = (name) => ({ name, status: "completed", conclusion: "success" });
+  const both = ["Test, build and audit", "Build and publish images"];
+  assert.equal(ciState(both.map(ok)).state, "success");
+  assert.equal(ciState([ok(both[0])]).state, "pending", "images job not started yet");
+  assert.equal(
+    ciState([ok(both[0]), { name: both[1], status: "in_progress", conclusion: null }]).state,
+    "pending",
+  );
+  const failed = ciState([
+    { name: both[0], status: "completed", conclusion: "failure" },
+    ok(both[1]),
+  ]);
+  assert.equal(failed.state, "failure");
+  assert.match(failed.detail, /Test, build and audit: failure/);
+});
+
+test("githubRepo reads owner/repo from https and ssh remotes", () => {
+  assert.equal(githubRepo("https://github.com/Owner/repo.git"), "Owner/repo");
+  assert.equal(githubRepo("git@github.com:Owner/repo.git"), "Owner/repo");
+  assert.equal(githubRepo("https://github.com/Owner/repo"), "Owner/repo");
+  assert.equal(githubRepo("https://gitlab.com/a/b.git"), null);
 });

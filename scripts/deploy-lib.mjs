@@ -91,3 +91,42 @@ export function normalizeFingerprint(fingerprint) {
     .replace(/[^0-9a-f]/gi, "")
     .toLowerCase();
 }
+
+/** CI jobs that must have succeeded for a commit before it may be deployed (ES-ADR-018). */
+export const REQUIRED_CHECKS = ["Test, build and audit", "Build and publish images"];
+
+/**
+ * State of the required CI jobs for a commit, from GitHub's check runs.
+ * @param {Array<{ name: string, status: string, conclusion: string | null }>} runs
+ * @param {string[]} [required]
+ * @returns {{ state: "success" | "pending" | "failure", detail: string }}
+ */
+export function ciState(runs, required = REQUIRED_CHECKS) {
+  const lines = [];
+  let pending = false;
+  for (const name of required) {
+    // a job can run more than once (re-run): the newest entry comes first
+    const run = runs.find((r) => r.name === name);
+    if (!run) {
+      pending = true;
+      lines.push(`${name}: not started`);
+    } else if (run.status !== "completed") {
+      pending = true;
+      lines.push(`${name}: ${run.status}`);
+    } else if (run.conclusion !== "success") {
+      return { state: "failure", detail: `${name}: ${run.conclusion}` };
+    } else {
+      lines.push(`${name}: success`);
+    }
+  }
+  return { state: pending ? "pending" : "success", detail: lines.join(", ") };
+}
+
+/**
+ * "owner/repo" from a GitHub remote URL (https or ssh).
+ * @param {string} url
+ */
+export function githubRepo(url) {
+  const match = /github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/.exec(String(url).trim());
+  return match ? `${match[1]}/${match[2]}` : null;
+}
