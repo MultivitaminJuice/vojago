@@ -181,6 +181,7 @@ function saveDraft(sofort = false) {
 }
 
 function grow(field) {
+  // UI-4 exception: the height is measured from the content.
   field.style.height = "auto";
   field.style.height = `${Math.max(field.scrollHeight, 56)}px`;
 }
@@ -358,7 +359,16 @@ function measureLines(field, text) {
   if (!text.trim()) return [];
   const css = getComputedStyle(field);
   const mirror = document.createElement("div");
-  mirror.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;width:${field.clientWidth + parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth)}px;font:${css.font};letter-spacing:${css.letterSpacing};line-height:${css.lineHeight};padding:${css.padding};border:${css.border}`;
+  mirror.className = "measure-mirror";
+  // UI-4 exception: the copy takes over the measured size and text metrics of the field.
+  Object.assign(mirror.style, {
+    width: `${field.clientWidth + parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth)}px`,
+    font: css.font,
+    letterSpacing: css.letterSpacing,
+    lineHeight: css.lineHeight,
+    padding: css.padding,
+    border: css.border,
+  });
   document.body.appendChild(mirror);
   const lineHeight = parseFloat(css.lineHeight) || parseFloat(css.fontSize) * 1.5;
   const topPad = parseFloat(css.paddingTop) + parseFloat(css.borderTopWidth);
@@ -433,8 +443,7 @@ function dragStart(sourceNode, id, origin, pos) {
   const sheetBody = $("#tag-blocks")?.closest(".sheet-body");
   if (sheetBody) {
     drag.sheetBody = sheetBody;
-    drag.overflow = sheetBody.style.overflowY;
-    sheetBody.style.overflowY = "hidden";
+    sheetBody.classList.add("drag-lock");
   }
   dragShow();
 }
@@ -538,6 +547,7 @@ function dragTarget(pos) {
 
 function dragShow() {
   if (!drag) return;
+  // UI-4 exception: positions while dragging.
   drag.ghost.style.transform = `translate(${drag.pos.x - 36}px, ${drag.pos.y - 92}px)`;
   drag.target = dragTarget(drag.pos);
   const trayBar = $(".tag-leiste");
@@ -546,6 +556,7 @@ function dragShow() {
   drag.marker.hidden = !l;
   if (l) {
     drag.marker.className = l.vertical ? "tag-marke senkrecht" : "tag-marke";
+    // UI-4 exception: the drop marker follows the measured cut line.
     Object.assign(
       drag.marker.style,
       l.vertical
@@ -560,7 +571,7 @@ function dragCleanup() {
   cancelAnimationFrame(drag.raf);
   drag.ghost.remove();
   drag.marker.remove();
-  if (drag.sheetBody) drag.sheetBody.style.overflowY = drag.overflow || "";
+  if (drag.sheetBody) drag.sheetBody.classList.remove("drag-lock");
   drag.sourceNode.classList.remove("zieht");
   document.body.classList.remove("tag-zieht");
   $(".tag-leiste")?.classList.remove("ziel");

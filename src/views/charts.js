@@ -167,6 +167,7 @@ function profileChart(path, w, h, { valueOf: valueAt, rangeMode = "minmax", colo
 
   const range = document.createElement("div");
   range.className = "profile-range";
+  // UI-4 exception: the series colour is a parameter of the chart.
   range.style.color = color;
   range.textContent = rangeMode === "zero" ? format(max) : `${format(min)}–${format(max)}`;
   wrap.appendChild(range);
@@ -186,9 +187,11 @@ function profileChart(path, w, h, { valueOf: valueAt, rangeMode = "minmax", colo
   });
   const dot = document.createElement("div");
   dot.className = "profile-dot";
+  // UI-4 exception: the series colour is a parameter of the chart.
   dot.style.background = color;
   const chip = document.createElement("div");
   chip.className = "profile-chip";
+  // UI-4 exception: the series colour is a parameter of the chart.
   chip.style.background = color;
   const overlay = svgEl("rect", {
     x: 0,
@@ -196,7 +199,7 @@ function profileChart(path, w, h, { valueOf: valueAt, rangeMode = "minmax", colo
     width: w,
     height: h,
     fill: "transparent",
-    style: "cursor:crosshair;touch-action:none",
+    class: "profile-hit",
   });
   svg.append(guide, overlay);
   wrap.append(dot, chip);
@@ -220,21 +223,23 @@ function profileChart(path, w, h, { valueOf: valueAt, rangeMode = "minmax", colo
 
     const px = (nearest.x / w) * rect.width;
     const py = (nearest.y / h) * rect.height;
+    // UI-4 exception: marker position follows the touched point.
     dot.style.left = `${px}px`;
     dot.style.top = `${py}px`;
-    dot.style.opacity = "1";
+    dot.classList.add("show");
 
     chip.textContent = format(nearest.v);
-    chip.style.opacity = "1";
+    chip.classList.add("show");
     // The width can only be measured after setting the text; clamp at the edges.
     const chipW = chip.offsetWidth;
+    // UI-4 exception: chip position follows the touched point and its measured width.
     chip.style.left = `${Math.min(Math.max(px - chipW / 2, 0), Math.max(0, rect.width - chipW))}px`;
     chip.style.top = `${Math.max(py - 26, 0)}px`;
   };
   const hide = () => {
     guide.setAttribute("opacity", "0");
-    dot.style.opacity = "0";
-    chip.style.opacity = "0";
+    dot.classList.remove("show");
+    chip.classList.remove("show");
   };
 
   overlay.addEventListener("pointerdown", (e) => show(e.clientX));

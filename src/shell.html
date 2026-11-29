@@ -14,7 +14,7 @@
     <div class="field" id="gate-email-wrap" hidden><label>E-Mail <span class="hint">(optional, für „Passwort vergessen")</span></label><input id="gate-email" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></div>
     <div class="gate-error" id="gate-error" hidden></div>
     <div class="gate-info" id="gate-info" hidden></div>
-    <button class="btn primary" id="gate-submit" style="width:100%">Anmelden</button>
+    <button class="btn primary wide" id="gate-submit">Anmelden</button>
     <button class="reset-btn gate-secondary" id="gate-forgot">Passwort vergessen?</button>
     <button class="reset-btn gate-secondary" id="gate-demo">Nur Beispieldaten ansehen</button>
   </div>
@@ -33,7 +33,7 @@
     </div>
     <div class="field"><label>Neues Passwort wiederholen</label><input id="reset-repeat" type="password" autocomplete="new-password"></div>
     <div class="gate-error" id="reset-error" hidden></div>
-    <button class="btn primary" id="reset-submit" style="width:100%">Passwort setzen</button>
+    <button class="btn primary wide" id="reset-submit">Passwort setzen</button>
   </div>
 </div>
 
@@ -91,11 +91,11 @@
             </div>
 
             <div class="menu-card layers-menu" id="layers-menu" role="menu">
-              <div class="lm-row"><span class="lm-dot" style="background:var(--color-cat-night)"></span><span class="lm-l">Übernachtungen</span><button class="switch sm" id="lc-overnight" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--color-accent)"></span><span class="lm-l">Orte</span><button class="switch sm" id="lc-places" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--color-text-secondary)"></span><span class="lm-l">Notizen</span><button class="switch sm" id="lc-notes" role="switch" aria-checked="true"></button></div>
-              <div class="lm-row"><span class="lm-dot" style="background:var(--color-text-muted)"></span><span class="lm-l">Kilometer</span><button class="switch sm" id="lc-km" role="switch" aria-checked="false"></button></div>
-              <div class="lm-row lm-sep"><span class="lm-dot" style="background:var(--color-success-text)"></span><span class="lm-l">Gelände</span><button class="switch sm" id="lc-terrain" role="switch" aria-checked="false"></button></div>
+              <div class="lm-row"><span class="lm-dot lm-overnight"></span><span class="lm-l">Übernachtungen</span><button class="switch sm" id="lc-overnight" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot lm-places"></span><span class="lm-l">Orte</span><button class="switch sm" id="lc-places" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot lm-notes"></span><span class="lm-l">Notizen</span><button class="switch sm" id="lc-notes" role="switch" aria-checked="true"></button></div>
+              <div class="lm-row"><span class="lm-dot lm-km"></span><span class="lm-l">Kilometer</span><button class="switch sm" id="lc-km" role="switch" aria-checked="false"></button></div>
+              <div class="lm-row lm-sep"><span class="lm-dot lm-terrain"></span><span class="lm-l">Gelände</span><button class="switch sm" id="lc-terrain" role="switch" aria-checked="false"></button></div>
             </div>
 
             <div class="legend" id="legend"></div>
@@ -209,13 +209,13 @@
               <div class="gcard" id="guard-info">
                 <h3>Was wird überwacht?</h3>
                 <div id="guard-info-body"></div>
-                <button class="btn" style="width:100%;margin-top:6px;display:none" id="guard-show-map" type="button">Auf Karte zeigen</button>
+                <button class="btn wide" id="guard-show-map" type="button" hidden>Auf Karte zeigen</button>
               </div>
 
               <div class="gcard">
                 <h3>Überwachungsradius</h3>
                 <p class="sub">Beim Scharfschalten wird die letzte gemeldete Position des Fahrzeugs gemerkt — verlässt das Fahrzeug diesen Radius, löst das einen Alarm aus (wie eine Auto-Alarmanlage, keine vorher anzulegende Zone). Unter etwa 25 m sind Fehlalarme durch GPS-Rauschen möglich.</p>
-                <div class="field" style="margin:0">
+                <div class="field flush">
                   <label for="guard-radius">Radius (Meter)</label>
                   <input id="guard-radius" type="number" min="10" max="50000" value="50">
                 </div>
@@ -224,7 +224,7 @@
               <div class="gcard">
                 <h3>Push-Benachrichtigung</h3>
                 <p class="sub" id="push-hint">Bekomme sofort eine Benachrichtigung auf diesem Gerät, wenn die Wache den überwachten Bereich verlassen/wieder betreten meldet.</p>
-                <div class="set-row" style="padding:0">
+                <div class="set-row flush">
                   <div class="si"><b id="push-status">Aus</b><div id="push-status-sub">Auf diesem Gerät nicht aktiviert</div></div>
                   <button class="switch sm" id="push-switch" role="switch" aria-checked="false" aria-label="Push-Benachrichtigungen auf diesem Gerät"></button>
                 </div>
@@ -267,7 +267,7 @@
                 <div class="set-row"><div class="si"><b>Debug-Log</b><div id="debug-count">0 Einträge</div></div><button class="switch sm" id="debug-toggle" role="switch" aria-checked="false"></button></div>
                 <div class="set-row"><div class="si"><b>Exakte GPS-Daten im Export</b><div>Nur einschalten, wenn der Export bewusst geteilt wird.</div></div><button class="switch sm" id="debug-precise" role="switch" aria-checked="false"></button></div>
                 <p class="debug-note" id="debug-note">Standardmäßig entfernt der Export GPS-Pfade, Koordinaten, Ortsnamen, Notizen und Adressen.</p>
-                <div style="display:flex;gap:8px">
+                <div class="inline-row">
                   <button class="btn grow" id="debug-export">Exportieren</button>
                   <button class="btn grow" id="debug-clear">Leeren</button>
                 </div>
@@ -276,13 +276,13 @@
               <div class="set-group" id="backup-group" hidden>
                 <h3>Backup</h3>
                 <p class="sub">Datenbank und Fotos als eine Datei (.tar.gz). Enthält alle Reisen, Positionen und Konten — sicher aufbewahren.</p>
-                <a class="btn" style="width:100%;text-align:center;text-decoration:none" id="backup-download" href="/api/backup" download>Backup herunterladen</a>
+                <a class="btn wide" id="backup-download" href="/api/backup" download>Backup herunterladen</a>
               </div>
 
               <div class="set-group" id="local-data-group" hidden>
                 <h3>Lokale Daten</h3>
                 <p class="sub">Für sofortigen Start und Offline-Nutzung liegt ein Zwischenstand deiner Reisedaten und Einstellungen auf diesem Gerät — verlässt es nicht von selbst. Löschen lädt die App bei bestehender Verbindung einfach neu.</p>
-                <button class="btn" style="width:100%" id="local-data-clear">Lokale Daten löschen</button>
+                <button class="btn wide" id="local-data-clear">Lokale Daten löschen</button>
               </div>
             </div>
 
@@ -295,19 +295,19 @@
                   <button data-theme-wahl="light" aria-pressed="false">Hell</button>
                   <button data-theme-wahl="dark" aria-pressed="false">Dunkel</button>
                 </div>
-                <p class="sub" style="margin-top:14px">Kartenstil: „Farbig" zeigt Wasser, Wälder und Parks, „Dezent" ist neutral grau.</p>
-                <div class="segment-tabs" id="mapstyle-tabs" role="group" aria-label="Kartenstil" style="grid-template-columns:repeat(2,1fr)">
+                <p class="sub spaced-top">Kartenstil: „Farbig" zeigt Wasser, Wälder und Parks, „Dezent" ist neutral grau.</p>
+                <div class="segment-tabs two-col" id="mapstyle-tabs" role="group" aria-label="Kartenstil">
                   <button data-kartenstil-wahl="farbig" aria-pressed="true">Farbig</button>
                   <button data-kartenstil-wahl="dezent" aria-pressed="false">Dezent</button>
                 </div>
-                <div class="set-row" style="margin-top:14px"><div class="si"><b>Datenlücken markieren</b><div>Zeigt Stellen, an denen der Tracker über 40 Sekunden nichts gemessen hat, als gestrichelte Linie. Nur auf diesem Gerät, standardmäßig aus.</div></div><button class="switch sm" id="cfg-luecken" role="switch" aria-checked="false"></button></div>
+                <div class="set-row spaced-top"><div class="si"><b>Datenlücken markieren</b><div>Zeigt Stellen, an denen der Tracker über 40 Sekunden nichts gemessen hat, als gestrichelte Linie. Nur auf diesem Gerät, standardmäßig aus.</div></div><button class="switch sm" id="cfg-luecken" role="switch" aria-checked="false"></button></div>
               </div>
 
               <div class="set-group" id="vehicles-group" hidden>
                 <h3>Fahrzeuge</h3>
                 <p class="sub">Aktives Fahrzeug wählen oder weitere hinzufügen.</p>
                 <div id="veh-list"></div>
-                <button class="btn" style="width:100%;margin-top:10px" id="veh-add">＋ Fahrzeug hinzufügen</button>
+                <button class="btn wide list-add" id="veh-add">＋ Fahrzeug hinzufügen</button>
                 <div class="set-row"><div class="si"><b>Name in der Kopfzeile</b><div>Bei nur einem Fahrzeug meist überflüssig.</div></div><button class="switch sm" id="veh-show" role="switch" aria-checked="true"></button></div>
               </div>
               <div class="set-group" id="categories-group" hidden>
@@ -315,11 +315,11 @@
                 <p class="sub">Für Orte &amp; Übernachtungen — hinzufügen, umbenennen (tippen) oder löschen.</p>
                 <div id="cat-list"></div>
                 <div class="swatches" id="cat-swatches"></div>
-                <div style="display:flex;gap:8px;margin-top:6px">
-                  <input id="cat-new-name" type="text" placeholder="Neue Kategorie …" style="flex:1;font:inherit;font-size:var(--font-size-small);color:var(--color-text);background:var(--color-bg-surface);border:1px solid var(--color-border);border-radius:11px;padding:10px 12px">
+                <div class="inline-row cat-new-row">
+                  <input id="cat-new-name" type="text" placeholder="Neue Kategorie …">
                   <button class="btn primary" id="cat-add">Hinzufügen</button>
                 </div>
-                <p class="sub" style="margin:12px 0 0">Kategorien und Fahrzeuge liegen im verbundenen Betrieb zentral, sonst auf diesem Gerät. <button class="reset-btn" id="cat-reset" style="margin:0">Auf Standard zurücksetzen</button></p>
+                <p class="sub after-list">Kategorien und Fahrzeuge liegen im verbundenen Betrieb zentral, sonst auf diesem Gerät. <button class="reset-btn" id="cat-reset">Auf Standard zurücksetzen</button></p>
               </div>
               <div class="set-group" id="connection-group" hidden>
                 <h3>Verbindungsstatus</h3>
@@ -328,7 +328,7 @@
                   <span class="cdot" id="conn-dot"></span>
                   <div class="si"><b id="conn-title">Nicht angemeldet</b><div id="conn-sub">—</div></div>
                 </div>
-                <button class="btn grow" id="cfg-test" style="width:100%">Verbindung prüfen</button>
+                <button class="btn grow wide" id="cfg-test">Verbindung prüfen</button>
               </div>
               <div class="set-group" id="ingest-group" hidden>
                 <h3>Tracker-Empfang</h3>
@@ -365,7 +365,7 @@
                 <h3>Benutzer</h3>
                 <p class="sub">Jeder Nutzer meldet sich mit eigenem Namen und Passwort an — alle sehen dieselben Reisen, Orte und Notizen. Nur Admins verwalten Konten.</p>
                 <div id="users-list"></div>
-                <button class="btn" style="width:100%;margin-top:10px" id="user-add">＋ Nutzer anlegen</button>
+                <button class="btn wide list-add" id="user-add">＋ Nutzer anlegen</button>
                 <div class="password-panel" id="user-panel" hidden>
                   <div class="field"><label>Benutzername</label><input id="user-new-name" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
                   <div class="field"><label>Start-Passwort</label><input id="user-new-pw" type="password" autocomplete="new-password"></div>
@@ -380,7 +380,7 @@
                 <h3>Reisen teilen</h3>
                 <p class="sub">Schreibgeschützter Link ohne Anmeldung — für alle, die eine Reise (oder alle) mitverfolgen sollen.</p>
                 <div id="shares-list"></div>
-                <button class="btn" style="width:100%;margin-top:10px" id="share-add">＋ Link erstellen</button>
+                <button class="btn wide list-add" id="share-add">＋ Link erstellen</button>
                 <div class="password-panel" id="share-panel" hidden>
                   <div class="field"><label>Reise</label><select id="share-trip"><option value="">Alle Reisen</option></select></div>
                   <div class="field"><label>Umfang</label>
@@ -541,7 +541,7 @@
           <div class="ef-src" id="ef-meta"></div>
           <div class="ef-src" id="ef-visits" hidden></div>
           <div class="ef-src" id="ef-weather" hidden></div>
-          <button class="btn" style="width:100%;margin-bottom:13px;display:flex;align-items:center;justify-content:center;gap:6px" id="ef-show-map" type="button">Auf Karte zeigen</button>
+          <button class="btn wide" id="ef-show-map" type="button">Auf Karte zeigen</button>
           <div class="field"><label>Titel</label><input id="ef-title" type="text" placeholder="z. B. Trattoria da Marco"></div>
           <div class="field"><label>Kategorie</label><div class="catpick" id="ef-cats"></div></div>
           <div class="field" id="ef-nights-wrap" hidden>
@@ -553,14 +553,14 @@
             </div>
           </div>
           <div class="field"><label>Beschreibung</label><textarea id="ef-note"></textarea></div>
-          <div class="field"><label>Bewertung</label><div id="ef-stars" style="font-size:var(--font-size-heading);letter-spacing:4px;color:var(--color-accent);cursor:pointer"></div></div>
+          <div class="field"><label>Bewertung</label><div id="ef-stars"></div></div>
           <div class="field">
             <label>Fotos</label>
             <div class="photo-gallery" id="ef-photos"></div>
             <input type="file" accept="image/*" id="ef-photo-input" hidden>
-            <button class="btn" style="width:100%" id="ef-photo-add" type="button">＋ Foto hinzufügen</button>
+            <button class="btn wide" id="ef-photo-add" type="button">＋ Foto hinzufügen</button>
           </div>
-          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="edit-delete">Ort löschen</button>
+          <button class="btn wide danger-outline" id="edit-delete">Ort löschen</button>
         </div>
         <div class="confirm-bar" id="edit-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>
@@ -574,15 +574,15 @@
         <div class="sheet-body">
           <div class="ef-src" id="note-meta"></div>
           <div class="field"><label>Titel</label><input id="note-title" maxlength="160" placeholder="z. B. Morgenkaffee" required></div>
-          <div class="field"><label>Notiz</label><textarea id="note-text" placeholder="Was ist gerade los?" style="min-height:160px"></textarea></div>
+          <div class="field"><label>Notiz</label><textarea id="note-text" placeholder="Was ist gerade los?"></textarea></div>
           <div class="field"><label>Einem Ort zuordnen (optional)</label><select id="note-place"></select></div>
           <div class="field">
             <label>Fotos</label>
             <div class="photo-gallery" id="note-photos"></div>
             <input type="file" accept="image/*" id="note-photo-input" hidden>
-            <button class="btn" style="width:100%" id="note-photo-add" type="button">＋ Foto hinzufügen</button>
+            <button class="btn wide" id="note-photo-add" type="button">＋ Foto hinzufügen</button>
           </div>
-          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="note-delete">Notiz löschen</button>
+          <button class="btn wide danger-outline" id="note-delete">Notiz löschen</button>
         </div>
         <div class="confirm-bar" id="note-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>
@@ -601,7 +601,7 @@
           <div id="tag-blocks"></div>
           <input type="file" accept="image/*" multiple id="tag-photo-input" hidden>
           <div class="tag-status" id="tag-status" role="status"></div>
-          <button class="btn" style="width:100%;color:var(--color-danger-text);border-color:color-mix(in srgb,var(--color-danger-text) 40%,var(--color-border))" id="tag-delete" hidden>Eintrag löschen</button>
+          <button class="btn wide danger-outline" id="tag-delete" hidden>Eintrag löschen</button>
         </div>
         <div class="confirm-bar" id="tag-confirm"><span>Nicht gespeicherte Änderungen</span><button class="discard">Verwerfen</button><button class="save">Speichern</button></div>
       </div>

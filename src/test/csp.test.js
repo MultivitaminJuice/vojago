@@ -23,3 +23,9 @@ test("buildCsp: no inline scripts without a hash, no framing, map tiles allowed"
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /img-src[^;]*https:\/\/a\.basemaps\.cartocdn\.com/);
 });
+
+test("buildCsp: style-src allows no inline styles (UI-4, WEB-4)", () => {
+  const csp = buildCsp("<p>page</p>");
+  assert.match(csp, /(^|; )style-src 'self'(;|$)/);
+  assert.doesNotMatch(csp, /style-src[^;]*unsafe-inline/);
+});

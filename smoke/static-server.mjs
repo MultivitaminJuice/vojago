@@ -1,9 +1,13 @@
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { createServer } from "node:http";
 
 const root = resolve(process.argv[2] || "public");
 const port = Number(process.argv[3] || 4173);
+// Send the build's Content-Security-Policy like app-backend does (security-headers.js), so the
+// smoke tests run under the same policy as production. The browser applies it only as a header.
+const cspFile = join(root, "csp.txt");
+const csp = existsSync(cspFile) ? readFileSync(cspFile, "utf8").trim() : "";
 
 const types = {
   ".css": "text/css; charset=utf-8",
@@ -24,6 +28,7 @@ createServer((req, res) => {
   let file = resolve(join(root, requested === "/" ? "index.html" : requested));
   if (!file.startsWith(root) || !existsSync(file)) file = resolve(join(root, "index.html"));
   res.setHeader("content-type", types[extname(file)] || "application/octet-stream");
+  if (csp) res.setHeader("content-security-policy", csp);
   createReadStream(file)
     .on("error", () => {
       res.writeHead(404);

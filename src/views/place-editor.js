@@ -128,9 +128,7 @@ export function openPlaceEditor(place) {
   const km = kmFromStart(place);
   render($("#ef-meta"), [
     el("span", { text: (place.isNew ? "neu · " : "") + tripName }),
-    km != null
-      ? el("span", { text: `${km} km ab Start`, style: { color: "var(--color-text-muted)" } })
-      : null,
+    km != null ? el("span.text-muted", { text: `${km} km ab Start` }) : null,
   ]);
 
   // How often was I here — across all trips, real identity through ortId.
@@ -163,13 +161,8 @@ export function openPlaceEditor(place) {
     place.at ? el("span", { text: `📅 ${dateTime(place.at)}` }) : null,
     // The raw coordinates are not shown — tapping copies them to the clipboard,
     // enough for the rare need to paste them elsewhere.
-    el("span", {
+    el("span.coords-copy", {
       text: `📍 ${place.address || "Position"}`,
-      style: {
-        color: "var(--color-text-secondary)",
-        cursor: "pointer",
-        textDecoration: "underline dotted",
-      },
       title: "Antippen, um die Koordinaten zu kopieren",
       on: { click: () => copyCoordinates(place) },
     }),
@@ -212,6 +205,7 @@ export function renderCategoryPicker() {
             },
           },
         },
+        // UI-4 exception: category colour comes from data.
         [el("i", { style: { background: cat.color } }), cat.name],
       );
       return btn;

@@ -856,21 +856,13 @@ export function renderVehicles() {
         // look like an input field.
         el("div.field", {}, [
           el("label", { text: "Name" }),
-          el("div", { style: { display: "flex", gap: "6px", alignItems: "center" } }, [
-            input,
-            save,
-          ]),
+          el("div.inline-row.centered", {}, [input, save]),
         ]),
-        el("div.field", { style: { margin: "8px 0 0" } }, [
+        el("div.field.veh-device-field", {}, [
           el("label", { text: "Geräte-ID" }),
-          el("div", { style: { display: "flex", gap: "6px", alignItems: "center" } }, [
-            deviceInput,
-            deviceSave,
-          ]),
+          el("div.inline-row.centered", {}, [deviceInput, deviceSave]),
         ]),
-        index === state.activeVehicle
-          ? el("div.sub", { text: "aktiv", style: { fontSize: "var(--font-size-caption)" } })
-          : null,
+        index === state.activeVehicle ? el("div.sub.veh-active", { text: "aktiv" }) : null,
       ]),
       state.vehicles.length > 1
         ? el(
@@ -938,6 +930,7 @@ export function renderCategories() {
       const input = el("input.inline-name", { value: cat.name });
       const save = el("button.name-save", { text: "✓" });
       const row = el("div.set-row", {}, [
+        // UI-4 exception: category colour comes from data.
         el("span.dot-col", { style: { background: cat.color } }),
         el("div.si", {}, input),
         save,
@@ -990,6 +983,7 @@ export function renderCategories() {
       swatches,
       CAT_COLORS.map((color) => {
         const btn = el("button", {
+          // UI-4 exception: each swatch shows one colour of the category palette (CAT_COLORS).
           style: { background: color },
           "aria-pressed": String(color === newCatColor),
         });
@@ -1031,13 +1025,15 @@ function showConnection(status) {
   if (!dot || !label || !sub) return;
 
   if (!status) {
-    dot.style.background = isConfigured() ? "var(--color-success-text)" : "var(--color-text-muted)";
+    dot.classList.toggle("ok", isConfigured());
+    dot.classList.remove("err");
     label.textContent = isConfigured() ? "Angemeldet" : "Nicht angemeldet";
     sub.dataset.locked = "0";
     updateDemoHint();
     return;
   }
-  dot.style.background = status.ok ? "var(--color-success-text)" : "var(--color-danger-text)";
+  dot.classList.toggle("ok", status.ok);
+  dot.classList.toggle("err", !status.ok);
   label.textContent = status.ok ? "verbunden" : "Fehler";
   sub.dataset.locked = "1";
   sub.textContent = status.message;

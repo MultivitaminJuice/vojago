@@ -36,6 +36,7 @@ export function el(tag, attrs = {}, children = []) {
     if (k === "text") node.textContent = String(v);
     else if (k === "html")
       node.innerHTML = v; // only for our own, constant markup snippets
+    // UI-4 exception: generic CSSOM setter for runtime values; every caller states its reason.
     else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
     else if (k === "dataset") Object.assign(node.dataset, v);
     else if (k === "on") for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
@@ -76,6 +77,7 @@ export function icon(paths, size = 16) {
   svg.setAttribute("stroke-width", "2");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
+  // UI-4 exception: the icon size is a parameter of this helper.
   svg.style.width = `${size}px`;
   svg.style.height = `${size}px`;
   svg.innerHTML = paths; // constant icon paths from icons.js

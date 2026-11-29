@@ -106,25 +106,14 @@ export function openNoteEditor(note) {
             hour: "2-digit",
             minute: "2-digit",
           }),
-      style: {
-        color: "var(--color-text-muted)",
-        fontFamily: "var(--font-family-mono)",
-        fontSize: "var(--font-size-caption)",
-      },
+      class: "meta-mono",
     }),
-    el("span", {
+    el("span.meta-mono.meta-end", {
       text: `${Number(note.lat).toFixed(4)}, ${Number(note.lon).toFixed(4)}`,
-      style: {
-        marginLeft: "auto",
-        color: "var(--color-text-muted)",
-        fontFamily: "var(--font-family-mono)",
-        fontSize: "var(--font-size-caption)",
-      },
     }),
     note.weather
-      ? el("span", {
+      ? el("span.meta-line", {
           text: weatherLine(note.weather),
-          style: { flexBasis: "100%", color: "var(--color-text-secondary)" },
         })
       : null,
   ]);

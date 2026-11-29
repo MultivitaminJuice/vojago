@@ -240,9 +240,6 @@ function renderGuardHero() {
       ? `Radius ${state.guardZoneRadius ?? state.guardRadius} m um die Position beim Scharfschalten`
       : "Fahrzeug gesichert · Stellplatz Reutte"
     : "Überwachung pausiert";
-  hero.querySelector(".shield").style.color = state.guardArmed
-    ? "var(--color-success-text)"
-    : "var(--color-text-muted)";
 
   const radiusInput = $("#guard-radius");
   if (radiusInput) {
@@ -253,11 +250,12 @@ function renderGuardHero() {
 
 const meterText = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
 
-function infoRow(label, value, colour) {
+/** @param {"success" | "warning" | "danger"} [tone] status role of the value (TOK-COL-2) */
+function infoRow(label, value, tone) {
   return el("div.set-row", {}, [
     el("div.si", {}, [
       el("b", { text: label }),
-      el("div", { text: value, style: colour ? { color: colour } : {} }),
+      el("div", { text: value, class: tone ? `text-${tone}` : null }),
     ]),
   ]);
 }
@@ -275,13 +273,13 @@ export function renderGuardInfo() {
   if (state.config.demo) {
     // Example values matching the demo trip — no real watching.
     render(body, [
-      infoRow("Status", "Innerhalb — 42 m vom Mittelpunkt", "var(--color-success-text)"),
+      infoRow("Status", "Innerhalb — 42 m vom Mittelpunkt", "success"),
       infoRow("Mittelpunkt", "Stellplatz Reutte"),
       infoRow("Radius", `${state.guardRadius} m`),
       infoRow("Scharf seit", "gestern, 17:30"),
       infoRow("Letzte GPS-Meldung", "gerade eben"),
     ]);
-    if (mapButton) mapButton.style.display = "none";
+    if (mapButton) mapButton.hidden = true;
     return;
   }
   if (!state.guardArmed || !anchor) {
@@ -293,7 +291,7 @@ export function renderGuardInfo() {
       }),
       pos ? el("div.sub", { text: `Letzte GPS-Meldung: ${liveAgeText(pos.at)}` }) : null,
     ]);
-    if (mapButton) mapButton.style.display = "none";
+    if (mapButton) mapButton.hidden = true;
     return;
   }
 
@@ -305,21 +303,21 @@ export function renderGuardInfo() {
   const ageMs = pos ? Date.now() - Date.parse(pos.at || "") : NaN;
   const stale = !Number.isFinite(ageMs) || ageMs > 30 * 60_000;
 
-  let statusText, statusColour;
+  let statusText, statusTone;
   if (distanceM == null) {
     statusText = "Keine Position bekannt";
-    statusColour = "var(--color-warning-text)";
+    statusTone = "warning";
   } else if (outside) {
     statusText = `Außerhalb — ${meterText(distanceM)} vom Mittelpunkt`;
-    statusColour = "var(--color-danger-text)";
+    statusTone = "danger";
   } else {
     statusText = `Innerhalb — ${meterText(distanceM)} vom Mittelpunkt`;
-    statusColour = "var(--color-success-text)";
+    statusTone = "success";
   }
   if (stale && pos) statusText += ` (Stand ${liveAgeText(pos.at)})`;
 
   render(body, [
-    infoRow("Status", statusText, statusColour),
+    infoRow("Status", statusText, statusTone),
     infoRow(
       "Mittelpunkt",
       state.guardAnchorName || `${anchor.lat.toFixed(5)}, ${anchor.lon.toFixed(5)}`,
@@ -334,10 +332,10 @@ export function renderGuardInfo() {
     infoRow(
       "Letzte GPS-Meldung",
       pos ? liveAgeText(pos.at) : "keine",
-      stale ? "var(--color-warning-text)" : undefined,
+      stale ? "warning" : undefined,
     ),
   ]);
-  if (mapButton) mapButton.style.display = "";
+  if (mapButton) mapButton.hidden = false;
 }
 
 let anchorNameFor = null;

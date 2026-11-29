@@ -154,6 +154,7 @@ export function renderCategoryChips() {
           },
         },
         [
+          // UI-4 exception: category colour comes from data.
           el("i", { style: { background: cat.color } }),
           cat.name,
           " ",
@@ -194,6 +195,7 @@ export function renderPlaces() {
       const tripName = p.tripId && trip(p.tripId) ? trip(p.tripId).name : "Alltag";
       const dist = ref ? distanceKm(ref.lon, ref.lat, p.lon, p.lat) : null;
 
+      // UI-4 exception: category colour and photo gradient come from data.
       return el("div.place", { style: { borderLeftColor: cat.color } }, [
         el("div.photo", { style: { background: photoGradient(p.hue) } }),
         el("div.body", {}, [
@@ -215,10 +217,7 @@ export function renderPlaces() {
           el("div.foot", {}, [
             el("span.stars", {}, [
               "★".repeat(p.stars),
-              el("span", {
-                text: "★".repeat(5 - p.stars),
-                style: { color: "var(--color-text-muted)" },
-              }),
+              el("span.text-muted", { text: "★".repeat(5 - p.stars) }),
             ]),
             el("span.coords", { text: p.date || "" }),
             el("span.mini-acts", {}, [

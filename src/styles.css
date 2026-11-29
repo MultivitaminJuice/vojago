@@ -111,7 +111,7 @@
      TOK-SHAPE-1). Exception TOK-SPACE-1: 1–2 px alignment offsets and layout offsets above
      64 px stay literal; they are not spacing between elements. */
   * { box-sizing: border-box; }
-  html, body { width: 100%; min-height: 100%; background: var(--color-bg-backdrop); color: var(--color-text); overflow: hidden; }
+  html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; overscroll-behavior-y: none; background: var(--color-bg-backdrop); color: var(--color-text); overflow: hidden; }
   .stage { min-height: var(--app-h, 100dvh); background: var(--color-bg-backdrop); color: var(--color-text); font-family: var(--font-family-sans); display: flex; justify-content: center; align-items: stretch; overflow: hidden; }
   .phone { width: 100%; max-width: 480px; min-height: 0; background: var(--color-bg-page); position: relative; display: flex; }
   .screen { position: relative; flex: 1; min-height: var(--app-h, 100dvh); background: var(--color-bg-page); overflow: hidden; display: flex; flex-direction: column; }
@@ -1196,3 +1196,71 @@
     font: inherit; font-size: var(--font-size-small); font-weight: 700; color: var(--color-text);
     background: color-mix(in srgb, var(--color-accent) 12%, transparent);
     border: 0; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); cursor: pointer; }
+
+  /* ---------- Former inline styles (UI-4, WEB-4): the CSP allows no style attributes ---------- */
+  /* Shared patterns */
+  .btn.wide { width: 100%; }
+  .btn.list-add { margin-top: var(--space-3); }
+  .btn.danger-outline { color: var(--color-danger-text); border-color: color-mix(in srgb, var(--color-danger-text) 40%, var(--color-border)); }
+  .inline-row { display: flex; gap: var(--space-2); }
+  .inline-row.centered { align-items: center; }
+  .inline-row > .grow { flex: 1; }
+  .field.flush { margin: 0; }
+  .set-row.flush { padding: 0; }
+  /* Both were 14 px: 16 + 12 keeps everything below them in place. */
+  .set-group > .sub.spaced-top { margin-top: var(--space-4); }
+  .set-group > .set-row.spaced-top { margin-top: var(--space-3); }
+  .set-group > .sub.after-list { margin: var(--space-3) 0 0; }
+  .segment-tabs.two-col { grid-template-columns: repeat(2, 1fr); }
+  .text-muted { color: var(--color-text-muted); }
+  /* Status text roles (TOK-COL-2); the .set-row variant outranks `.set-row .si div`. */
+  .text-success, .set-row .si .text-success { color: var(--color-success-text); }
+  .text-warning, .set-row .si .text-warning { color: var(--color-warning-text); }
+  .text-danger, .set-row .si .text-danger { color: var(--color-danger-text); }
+
+  /* Map layer menu: one dot colour per layer */
+  .lm-dot.lm-overnight { background: var(--color-cat-night); }
+  .lm-dot.lm-places { background: var(--color-accent); }
+  .lm-dot.lm-notes { background: var(--color-text-secondary); }
+  .lm-dot.lm-km { background: var(--color-text-muted); }
+  .lm-dot.lm-terrain { background: var(--color-success-text); }
+
+  /* Status pill and popover */
+  .dot.stale { background: var(--color-warning-text); }
+  .popover .swatch { background: var(--swatch-color, var(--color-text-muted)); }
+  .popover.is-note .swatch { background: var(--color-text-muted); }
+
+  /* Guard */
+  .guard-hero:not(.armed) .shield { color: var(--color-text-muted); }
+  #guard-show-map { margin-top: var(--space-2); }
+  #guard-show-map[hidden] { display: none; }
+
+  /* Settings */
+  #backup-download { text-align: center; text-decoration: none; }
+  .cat-new-row { margin-top: var(--space-2); }
+  #cat-new-name { flex: 1; font: inherit; font-size: var(--font-size-small); color: var(--color-text); background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-3); }
+  #cat-reset { margin: 0; }
+  .set-row .si div.veh-device-field { margin: var(--space-2) 0 0; }
+  .set-row .si div.veh-active { font-size: var(--font-size-caption); }
+
+  /* Place, note and trip editors */
+  #ef-show-map { display: flex; margin-bottom: var(--space-3); }
+  /* TOK-COL-3 conflict kept unchanged (accent as text colour); see RESULT-001 */
+  #ef-stars { font-size: var(--font-size-heading); letter-spacing: var(--space-1); color: var(--color-accent); cursor: pointer; }
+  /* Exception TOK-SPACE-1: a minimum height, not spacing; no size token fits */
+  #note-text { min-height: 160px; }
+  .ef-src .meta-mono { color: var(--color-text-muted); font-family: var(--font-family-mono); font-size: var(--font-size-caption); }
+  .ef-src .meta-end { margin-left: auto; }
+  .ef-src .meta-line { flex-basis: 100%; color: var(--color-text-secondary); }
+  .ef-src .coords-copy { color: var(--color-text-secondary); cursor: pointer; text-decoration: underline dotted; }
+  .trip-delete { margin-top: var(--space-2); }
+  .sheet-body.drag-lock { overflow-y: hidden; }
+  .measure-mirror { position: absolute; visibility: hidden; pointer-events: none; left: -9999px; top: 0; white-space: pre-wrap; overflow-wrap: break-word; box-sizing: border-box; }
+
+  /* Trips */
+  #view-reise .segment-tabs.range-order button[data-trip-mode="tage"] { order: 1; }
+  .daily.clickable { cursor: pointer; }
+
+  /* Charts */
+  .profile-hit { cursor: crosshair; touch-action: none; }
+  .profile-dot.show, .profile-chip.show { opacity: 1; }
