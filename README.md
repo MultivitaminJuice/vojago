@@ -149,7 +149,8 @@ The only way to go live is:
 npm run deploy
 ```
 
-It checks that `main` is clean, pushed and green, shows which commits go live,
+It checks that `main` is clean, pushed and green (including the CI run and the
+published images), shows which commits go live,
 asks you to type `deploy`, calls the project's deploy webhook (Arcane: Git sync,
 pull the new images, redeploy) and waits until the app shows the new version
 (More → Status → App). See [ADR-003](docs/decisions/ADR-003-deploy-via-arcane.md)
@@ -175,8 +176,10 @@ One-time setup:
 Production pulls the images the CI publishes for every commit on `main`
 (`ghcr.io/multivitaminjuice/vojago-app` and `-ingest`, tags `<commit>` and
 `main`; ES-ADR-018, [ADR-004](docs/decisions/ADR-004-ci-built-images.md)).
-Deploy only after the CI run for the commit is green, so the `main` image is
-the new one. To roll back, set `IMAGE_TAG=<commit>` in the Arcane project and
+`npm run deploy` waits until the CI run for the commit is green and both
+images with the commit's tag exist, and afterwards until the app shows exactly
+this commit ("Build <number> · <commit>"). It needs the GitHub CLI (`gh`)
+logged in. To roll back, set `IMAGE_TAG=<commit>` in the Arcane project and
 sync; afterwards set it back to `main`. A local build uses
 `docker compose -f docker-compose.yml -f docker-compose.build.yml`.
 
