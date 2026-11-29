@@ -4,9 +4,9 @@
 |---|---|
 | ID | ADR-004 |
 | Title | Images built by the CI |
-| Status | Proposed |
-| Date | 2026-11-29 (created) · accepted: – |
-| Approval | open |
+| Status | Accepted |
+| Date | 2026-11-29 (created) · accepted: 2026-11-29 |
+| Approval | given on 2026-11-29 by the project owner (in chat) |
 | Supersedes | ADR-003, point 5 (confirmation by the source fingerprint) once step 2 is done |
 | Superseded by | – |
 | Related | ES-ADR-012, ES-ADR-016, ES-ADR-017, ES-ADR-018, `API-6`, `SEC-1`, LL-049 |
