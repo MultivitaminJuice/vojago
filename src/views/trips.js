@@ -263,7 +263,7 @@ function renderTripModeTabs() {
   const labels = range
     ? { gesamt: "Gesamt", fahrten: "Reisen", tage: "Tage" }
     : { gesamt: "Gesamt", tage: "Tage", fahrten: "Fahrten" };
-  // Range view: "Tage" moves behind "Reisen" (CSS .range-order).
+  // Range view: "Tage" moves behind "Fahrten" (CSS .range-order).
   $$("#view-reise .segment-tabs button[data-trip-mode]").forEach((button) => {
     const mode = button.dataset.tripMode;
     button.textContent = labels[mode] || mode;
