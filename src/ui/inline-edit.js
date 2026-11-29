@@ -18,7 +18,7 @@ export function wireInlineEdit(input, saveButton, getCurrent, apply) {
     if (!dirty()) return;
     const v = input.value.trim();
     if (!v) {
-      toast("Darf nicht leer sein");
+      toast("Darf nicht leer sein", { kind: "warning" });
       return;
     }
     apply(v);

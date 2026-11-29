@@ -62,7 +62,7 @@ export function wirePhotoGallery({ galleryId, inputId, addBtnId }) {
                   photos = before;
                   upsertPhoto(p);
                   draw();
-                  toast(err.message || "Foto konnte nicht gelöscht werden");
+                  toast(err.message || "Foto konnte nicht gelöscht werden", { kind: "error" });
                 }
               },
             },
@@ -132,7 +132,7 @@ export function wirePhotoGallery({ galleryId, inputId, addBtnId }) {
       toast("Foto hinzugefügt");
     } catch (err) {
       placeholder.remove();
-      toast(err.message || "Foto konnte nicht hochgeladen werden");
+      toast(err.message || "Foto konnte nicht hochgeladen werden", { kind: "error" });
     }
   });
 
@@ -173,7 +173,7 @@ export function wirePhotoGallery({ galleryId, inputId, addBtnId }) {
           photos.push(photo);
           upsertPhoto(photo);
         } catch (err) {
-          toast(err.message || "Foto konnte nicht hochgeladen werden");
+          toast(err.message || "Foto konnte nicht hochgeladen werden", { kind: "error" });
         } finally {
           URL.revokeObjectURL(p.url);
         }

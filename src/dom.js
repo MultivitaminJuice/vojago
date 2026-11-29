@@ -1,6 +1,8 @@
 // DOM helpers. Principle: user texts are NEVER inserted with innerHTML but
 // always as text nodes — so titles, notes and names are harmless whatever they contain.
 
+import { showToast } from "./ui/toast.js";
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -80,11 +82,13 @@ export function icon(paths, size = 16) {
   return svg;
 }
 
-export function toast(message) {
-  const t = $("#toast");
-  if (!t) return;
-  t.textContent = message;
-  t.classList.add("show");
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove("show"), 1900);
+/**
+ * Short feedback (src/ui/toast.js, CMP-TOAST). Without a kind, "Nicht …: …" messages are
+ * errors and stay until closed; everything else disappears after 4 s.
+ * @param {string} message
+ * @param {{ kind?: "success" | "info" | "warning" | "error",
+ *   action?: { label: string, run: () => void } }} [options]
+ */
+export function toast(message, options) {
+  return showToast(message, options);
 }

@@ -358,7 +358,7 @@ async function mitKnopf(knopf, arbeit) {
   try {
     await arbeit();
   } catch (err) {
-    toast(err.message || "Das hat nicht geklappt");
+    toast(err.message || "Das hat nicht geklappt", { kind: "error" });
   } finally {
     if (knopf) {
       knopf.disabled = false;
@@ -778,7 +778,7 @@ async function entferneFahrtAusReise() {
     detailNeuZeichnen();
     toast("Fahrt aus der Reise entfernt — als Alltagsfahrt gemerkt");
   } catch (err) {
-    toast(err.message || "Fahrt konnte nicht entfernt werden");
+    toast(err.message || "Fahrt konnte nicht entfernt werden", { kind: "error" });
   }
 }
 
@@ -804,7 +804,7 @@ async function setFocusedDriveKind(kind, _knopf) {
     applyDriveKind(drive.key, vorher);
     routeFocus = { ...routeFocus, drives: [{ ...drive, kind: vorher }] };
     emit("drives");
-    toast(err.message || "Fahrtart konnte nicht gespeichert werden");
+    toast(err.message || "Fahrtart konnte nicht gespeichert werden", { kind: "error" });
   });
 }
 
@@ -1451,7 +1451,7 @@ async function erweitereReiseFallsNoetig(zielTrip, drive) {
     await reloadTrips();
     toast(`Zeitraum von „${zielTrip.name}“ automatisch erweitert`);
   } catch (err) {
-    toast(err.message || "Zeitraum konnte nicht automatisch erweitert werden");
+    toast(err.message || "Zeitraum konnte nicht automatisch erweitert werden", { kind: "error" });
   }
 }
 
@@ -1493,7 +1493,7 @@ function zuordnungsWahl(drive) {
             : `Fahrt der Reise „${trip(ziel)?.name || "…"}“ zugeordnet`,
       );
     } catch (err) {
-      toast(err.message || "Zuordnung fehlgeschlagen");
+      toast(err.message || "Zuordnung fehlgeschlagen", { kind: "error" });
       select.disabled = false;
     }
   });
@@ -1518,7 +1518,7 @@ function fahrtArtWahl(drive) {
       applyDriveKind(drive.key, vorher);
       emit("drives");
       detailNeuZeichnen();
-      toast(err.message || "Fahrtart konnte nicht gespeichert werden");
+      toast(err.message || "Fahrtart konnte nicht gespeichert werden", { kind: "error" });
     });
   });
   return select;
@@ -1538,7 +1538,7 @@ async function zeigeFahrtAufKarte(drive, knopf) {
     showAdhocOnMap(routeSummaryToTrip(summary, `Fahrt ${zeitpunkt(drive.from)}`));
     goMap();
   } catch (err) {
-    toast(err.message);
+    toast(err.message, { kind: "error" });
   } finally {
     if (knopf) knopf.disabled = false;
   }
@@ -1718,7 +1718,7 @@ export function renderTripDetail(id, handlers) {
         t.name = vorher; // Der Server hat das letzte Wort.
         $("#sheet-title").textContent = vorher;
         renderTrips();
-        toast(err.message || "Name konnte nicht gespeichert werden");
+        toast(err.message || "Name konnte nicht gespeichert werden", { kind: "error" });
       }
     },
   );
@@ -1788,7 +1788,7 @@ function wireZeitraumEdit({ t, id, handlers, startInput, endInput, rangeSave }) 
       renderTripDetail(id, handlers);
       toast("Zeitraum gespeichert");
     } catch (err) {
-      toast(err.message || "Zeitraum konnte nicht gespeichert werden");
+      toast(err.message || "Zeitraum konnte nicht gespeichert werden", { kind: "error" });
       rangeSave.disabled = false;
     }
   };

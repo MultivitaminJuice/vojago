@@ -680,7 +680,7 @@ async function photosChosen(e) {
       });
       drawWhenIdle();
     } catch (err) {
-      toast(err.message || "Foto konnte nicht hochgeladen werden");
+      toast(err.message || "Foto konnte nicht hochgeladen werden", { kind: "error" });
     } finally {
       uploadsRunning -= 1;
       setStatus(uploadsRunning ? `Fotos werden hochgeladen … (${uploadsRunning})` : "");
@@ -697,7 +697,7 @@ async function deletePhotoForGood(fotoId) {
     drawWhenIdle();
     toast("Foto gelöscht");
   } catch (err) {
-    toast(err.message || "Foto konnte nicht gelöscht werden");
+    toast(err.message || "Foto konnte nicht gelöscht werden", { kind: "error" });
   }
 }
 

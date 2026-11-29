@@ -434,7 +434,9 @@ export function initGuard({ onShowOnMap } = {}) {
       return;
     }
     if (armed && !state.livePosition) {
-      toast("Keine aktuelle Position bekannt — Wache kann nicht scharf geschaltet werden");
+      toast("Keine aktuelle Position bekannt — Wache kann nicht scharf geschaltet werden", {
+        kind: "warning",
+      });
       return; // aria-checked stays unchanged (still "false") — nothing was switched
     }
     // The guard arms on the LAST REPORTED position — if that is old, the vehicle
@@ -479,7 +481,7 @@ export function initGuard({ onShowOnMap } = {}) {
       else if (!(await enablePush())) return;
       toast(wasActive ? "Benachrichtigungen deaktiviert" : "Benachrichtigungen aktiviert");
     } catch (err) {
-      toast(err.message || "Das hat nicht geklappt");
+      toast(err.message || "Das hat nicht geklappt", { kind: "error" });
     } finally {
       renderPushStatus();
     }

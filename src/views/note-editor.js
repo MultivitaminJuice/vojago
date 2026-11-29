@@ -160,11 +160,11 @@ export function save() {
   };
   delete note.isNew;
   if (!note.title) {
-    toast("Titel fehlt");
+    toast("Titel fehlt", { kind: "warning" });
     return;
   }
   if (!note.text) {
-    toast("Notiz ist leer – nicht gespeichert");
+    toast("Notiz ist leer – nicht gespeichert", { kind: "warning" });
     current = null;
     afterChange();
     return;

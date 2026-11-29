@@ -189,7 +189,7 @@ async function copyCoordinates(place) {
     await navigator.clipboard.writeText(text);
     toast("Koordinaten kopiert");
   } catch {
-    toast("Kopieren wird von diesem Browser nicht unterstützt");
+    toast("Kopieren wird von diesem Browser nicht unterstützt", { kind: "warning" });
   }
 }
 
