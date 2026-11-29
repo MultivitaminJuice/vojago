@@ -263,11 +263,11 @@ function renderTripModeTabs() {
   const labels = range
     ? { gesamt: "Gesamt", fahrten: "Reisen", tage: "Tage" }
     : { gesamt: "Gesamt", tage: "Tage", fahrten: "Fahrten" };
-  const order = range ? { gesamt: 1, fahrten: 2, tage: 3 } : { gesamt: 1, tage: 2, fahrten: 3 };
+  // Range view: "Tage" moves behind "Reisen" (CSS .range-order).
   $$("#view-reise .segment-tabs button[data-trip-mode]").forEach((button) => {
     const mode = button.dataset.tripMode;
     button.textContent = labels[mode] || mode;
-    button.style.order = String(order[mode] || 0);
+    button.parentElement.classList.toggle("range-order", range);
   });
 }
 
@@ -310,6 +310,7 @@ function renderRangeTripRows() {
           on: { click: () => focusRangeTrip(reise.id) },
         },
         [
+          // UI-4 exception: trip colour comes from data (hue).
           el("i", { style: { background: `hsl(${reise.hue},70%,52%)` } }),
           el("span", {}, [
             el("b", { text: reise.name }),
@@ -568,6 +569,7 @@ function renderTripList() {
                   },
                 },
                 [
+                  // UI-4 exception: trip colour comes from data (hue).
                   el("i", { style: { background: `hsl(${reise.hue},70%,52%)` } }),
                   el("span", {}, [
                     el("b", { text: reise.name }),
@@ -1021,6 +1023,7 @@ function kmBalken(t) {
         },
       },
       [
+        // UI-4 exception: bar height is computed from the data.
         el("div.col", { style: { height: proz(v) } }, [
           el("span.wert", { text: `${kmText(v)} km` }),
         ]),
@@ -1032,9 +1035,11 @@ function kmBalken(t) {
     el(
       "div.balken-achse",
       {},
+      // UI-4 exception: tick positions are computed from the data.
       ticks.map((v) => el("span", { text: kmText(v), style: { bottom: proz(v) } })),
     ),
     el("div.balken-flaeche", {}, [
+      // UI-4 exception: grid line positions are computed from the data.
       ...ticks.map((v) => el("i.gitter", { style: { bottom: proz(v) } })),
       el("div.bars", {}, balken),
     ]),
@@ -1560,12 +1565,11 @@ function driveRow(drive) {
     .filter(Boolean)
     .join(" → ");
   return el(
-    "div.daily",
+    "div.daily.clickable",
     {
       role: "button",
       tabindex: "0",
       title: "Fahrt auf der Karte zeigen",
-      style: { cursor: "pointer" },
       on: {
         click: () => zeigeFahrtAufKarte(drive),
         keydown: (e) => {
@@ -1627,7 +1631,7 @@ export function renderTripDetail(id, handlers) {
   const body = $("#sheet-body");
   $("#sheet-title").textContent = t.name;
 
-  const nameInput = el("input#trip-name", { type: "text", value: t.name, style: { flex: "1" } });
+  const nameInput = el("input#trip-name.grow", { type: "text", value: t.name });
   const nameSave = el("button.name-save#trip-name-save", { text: "✓ Speichern" });
 
   // Zeitraum bearbeiten (N13) — nur wo eine Datenbank die Reise führt.
@@ -1654,20 +1658,17 @@ export function renderTripDetail(id, handlers) {
   render(body, [
     el("div.gcard.trip-edit", {}, [
       el("h3", { text: "Reise bearbeiten" }),
-      el("div.field", { style: { marginBottom: "12px" } }, [
+      el("div.field", {}, [
         el("label", { text: "Reisename" }),
-        el("div", { style: { display: "flex", gap: "8px", alignItems: "center" } }, [
-          nameInput,
-          nameSave,
-        ]),
+        el("div.inline-row.centered", {}, [nameInput, nameSave]),
       ]),
       ...(isCentral()
         ? [
-            el("div.field", { style: { marginBottom: "12px" } }, [
+            el("div.field", {}, [
               el("label", { text: "Zeitraum" }),
-              el("div", { style: { display: "flex", gap: "8px", alignItems: "center" } }, [
+              el("div.inline-row.centered", {}, [
                 startInput,
-                el("span", { text: "–", style: { color: "var(--color-text-muted)" } }),
+                el("span.text-muted", { text: "–" }),
                 endInput,
                 rangeSave,
               ]),
@@ -1678,19 +1679,17 @@ export function renderTripDetail(id, handlers) {
           ]
         : []),
       isActive
-        ? el("button.btn", {
+        ? el("button.btn.wide", {
             text: "Reise beenden",
             dataset: { busyText: "Wird beendet …" },
-            style: { width: "100%" },
             on: {
               click: (e) => reiseBeenden(e.currentTarget, () => renderTripDetail(id, handlers)),
             },
           })
         : el(
-            "button.btn",
+            "button.btn.wide",
             {
               dataset: { busyText: "Wird fortgesetzt …" },
-              style: { width: "100%" },
               on: {
                 click: (e) =>
                   reiseFortsetzen(e.currentTarget, id, () => renderTripDetail(id, handlers)),
@@ -1698,14 +1697,8 @@ export function renderTripDetail(id, handlers) {
             },
             [icon(ICON.play, 15), "Fortsetzen"],
           ),
-      el("button.btn", {
+      el("button.btn.wide.danger-outline.trip-delete", {
         text: "Reise löschen",
-        style: {
-          width: "100%",
-          marginTop: "8px",
-          color: "var(--color-danger-text)",
-          borderColor: "color-mix(in srgb, var(--color-danger-text) 40%, var(--color-border))",
-        },
         on: { click: (e) => reiseLoeschen(e.currentTarget, id, onClose) },
       }),
     ]),

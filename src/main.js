@@ -162,6 +162,7 @@ function messeHoehe() {
   const hoehe =
     !tastaturOffen && standalone && screenH > basis && screenH - basis < 160 ? screenH : basis;
   if (!hoehe) return;
+  // UI-4 exception: measured viewport height.
   document.documentElement.style.setProperty("--app-h", `${Math.ceil(hoehe)}px`);
   debugLog("viewport.measured", {
     vv,
@@ -834,6 +835,7 @@ function renderTripPicker() {
           on: { click: () => switchTripContext(t.id) },
         },
         [
+          // UI-4 exception: trip colour comes from data (hue).
           el("i", { style: { background: `hsl(${t.hue},70%,52%)` } }),
           el("span", {}, [el("b", { text: t.name }), el("small", { text: tripPeriodLabel(t) })]),
           el("em", { text: kmKurz(t.km) }),
@@ -1126,8 +1128,9 @@ function showPopover(place) {
   popoverPlace = place;
   popover.classList.remove("is-note");
   const cat = category(place.catId);
+  // UI-4 exception: photo gradient and category colour come from data.
   $("#pop-photo").style.background = photoGradient(place.hue);
-  $("#pop-swatch").style.background = cat.color;
+  $("#pop-swatch").style.setProperty("--swatch-color", cat.color);
   $("#pop-title").textContent = place.title;
   $("#pop-cat").textContent =
     `${cat.name} · ${"★".repeat(place.stars)}${"☆".repeat(5 - place.stars)}`;
@@ -1154,7 +1157,6 @@ function showNotePopover(note) {
   popoverPlace = null;
   popoverNote = note;
   popover.classList.add("is-note");
-  $("#pop-swatch").style.background = "var(--color-text-muted)";
   $("#pop-title").textContent = note.title || "Notiz";
   $("#pop-cat").textContent = note.weather ? weatherLine(note.weather) : "";
   $("#pop-note").textContent = note.text;
@@ -1215,11 +1217,7 @@ function renderStatusPill() {
   render(pill, [el("span.dot"), liveText]);
   const gpsAlter = Date.now() - Date.parse(state.livePosition?.at || "");
   const frisch = Number.isFinite(gpsAlter) && gpsAlter <= 5 * 60 * 1000;
-  pill.querySelector(".dot").style.background = state.config.demo
-    ? "var(--color-warning-text)"
-    : frisch
-      ? "var(--color-success-text)"
-      : "var(--color-warning-text)";
+  pill.querySelector(".dot").classList.toggle("stale", state.config.demo || !frisch);
   pill.title = state.config.demo
     ? state.account
       ? `Angemeldet als ${state.account.username} — es werden aber Beispieldaten gezeigt`

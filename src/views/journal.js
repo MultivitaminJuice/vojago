@@ -315,6 +315,8 @@ function mapImage(day) {
   dot(first.lon, first.lat, 5, "#fff");
   dot(letzter.lon, letzter.lat, 5, "var(--color-accent)");
 
+  // UI-4 exception: the stage size is MAP_W × MAP_H, the same constants the tile positions and
+  // the scale factor below are computed from.
   const stage = el("div.jt-buehne", { style: { width: `${MAP_W}px`, height: `${MAP_H}px` } }, [
     ...view.tiles.map((k) =>
       el(
@@ -324,6 +326,7 @@ function mapImage(day) {
           alt: "",
           loading: "lazy",
           draggable: "false",
+          // UI-4 exception: tile position computed for this map section.
           style: { left: `${k.left.toFixed(1)}px`, top: `${k.top.toFixed(1)}px` },
         },
       ),
@@ -337,6 +340,7 @@ function mapImage(day) {
   // The stage has fixed dimensions (tiles are pixels); scaled to the actual map width.
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
+      // UI-4 exception: scale factor from the measured map width.
       stage.style.transform = `scale(${box.clientWidth / MAP_W})`;
     }).observe(box);
   }

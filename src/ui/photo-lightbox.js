@@ -30,7 +30,8 @@ function close() {
 
 function draw() {
   const s = slides[index] || {};
-  infoBox.style.maxWidth = ""; // back to the fixed CSS value until the new photo has loaded
+  // UI-4 exception: clears the measured width; back to the CSS value until the new photo has loaded.
+  infoBox.style.maxWidth = "";
   img.src = s.url || "";
   render(infoBody, s.info ? [s.info] : []);
   counter.textContent = slides.length > 1 ? `${index + 1} / ${slides.length}` : "";
@@ -51,6 +52,7 @@ function draw() {
  */
 function fitWidth() {
   if (overlay.hidden || !img.naturalWidth) return;
+  // UI-4 exception: measured photo width.
   infoBox.style.maxWidth = `${img.getBoundingClientRect().width + 2 * STAGE_PAD_X}px`;
 }
 

@@ -72,6 +72,7 @@ export function initMap({ onPlaceSelect, onNoteSelect } = {}) {
 
   map = new (gl().Map)({
     container: "map",
+    // UI-4 exception: not a CSS inline style; this is the MapLibre style specification.
     style: {
       version: 8,
       sources: {
@@ -667,7 +668,7 @@ function drawLiveOnly({ fit = false } = {}) {
   const box = $("#legend");
   const pos = state.livePosition;
   if (!pos) {
-    if (box) box.style.display = "none";
+    if (box) box.hidden = true;
     return;
   }
 
@@ -678,7 +679,7 @@ function drawLiveOnly({ fit = false } = {}) {
   );
 
   if (box) {
-    box.style.display = "";
+    box.hidden = false;
     clear(box);
     box.appendChild(el("h4", { text: "Aktuelle Position" }));
     const when = pos.at ? new Date(pos.at) : null;
@@ -784,6 +785,7 @@ function drawMarkers(t, totalKm, visiblePath = t.path) {
           title: p.title,
           class: p.source === "handy" || p.source === "manuell" ? "foot" : "",
           text: p.source === "handy" || p.source === "manuell" ? "🚶" : "",
+          // UI-4 exception: category colour comes from data.
           style: { borderColor: category(p.catId).color },
         });
     node.addEventListener("click", (ev) => {
@@ -843,10 +845,10 @@ function drawLegend(legend) {
   if (!box) return;
   // "none" (single-colour route) has no scale to explain.
   if (!legend) {
-    box.style.display = "none";
+    box.hidden = true;
     return;
   }
-  box.style.display = "";
+  box.hidden = false;
   clear(box);
   box.appendChild(el("h4", { text: legend.title }));
   if (legend.items) {
@@ -855,11 +857,13 @@ function drawLegend(legend) {
         "div.cats",
         {},
         legend.items.map((it) =>
+          // UI-4 exception: legend colours come from the data being shown.
           el("div.cat", {}, [el("i", { style: { background: it.color } }), it.label]),
         ),
       ),
     );
   } else {
+    // UI-4 exception: the gradient is built from the data scale.
     box.appendChild(el("div.bar", { style: { background: legend.gradient } }));
     box.appendChild(
       el(
