@@ -231,7 +231,7 @@ async function renderSharesList() {
                 toast("Link widerrufen");
                 renderSharesList();
               } catch (err) {
-                toast(err.message || "Konnte nicht widerrufen werden");
+                toast(err.message || "Konnte nicht widerrufen werden", { kind: "error" });
                 e.currentTarget.disabled = false;
               }
             },
@@ -275,7 +275,7 @@ async function createShareLink() {
     showShareForm(false);
     renderSharesList();
   } catch (err) {
-    toast(err.message || "Link konnte nicht erstellt werden");
+    toast(err.message || "Link konnte nicht erstellt werden", { kind: "error" });
   } finally {
     btn.disabled = false;
   }
@@ -316,7 +316,7 @@ async function renderUsersList() {
                 await updateUser(u.id, { isAdmin: !u.isAdmin });
                 renderUsersList();
               } catch (err) {
-                toast(err.message || "Konnte nicht geändert werden");
+                toast(err.message || "Konnte nicht geändert werden", { kind: "error" });
               }
             },
           },
@@ -347,7 +347,7 @@ async function renderUsersList() {
                       toast("Nutzer gelöscht");
                       renderUsersList();
                     } catch (err) {
-                      toast(err.message || "Konnte nicht gelöscht werden");
+                      toast(err.message || "Konnte nicht gelöscht werden", { kind: "error" });
                     }
                   },
                 },
@@ -364,7 +364,7 @@ async function renderUsersList() {
             await updateUser(u.id, { username: value });
             renderUsersList();
           } catch (err) {
-            toast(err.message || "Konnte nicht umbenannt werden");
+            toast(err.message || "Konnte nicht umbenannt werden", { kind: "error" });
             renderUsersList();
           }
         },
@@ -387,7 +387,7 @@ async function renderUsersList() {
               toast("Passwort gesetzt — die Sitzungen dieses Kontos wurden beendet");
               renderUsersList();
             } catch (err) {
-              toast(err.message || "Passwort konnte nicht gesetzt werden");
+              toast(err.message || "Passwort konnte nicht gesetzt werden", { kind: "error" });
             }
           },
         },
@@ -422,7 +422,7 @@ async function createUserAccount() {
     showUserForm(false);
     renderUsersList();
   } catch (err) {
-    toast(err.message || "Nutzer konnte nicht angelegt werden");
+    toast(err.message || "Nutzer konnte nicht angelegt werden", { kind: "error" });
   } finally {
     btn.disabled = false;
   }
@@ -513,7 +513,7 @@ export function initSettings({ onCategoriesChange, onSourceChange }) {
       renderIngestControls();
       toast(learningActive ? "Lernmodus beendet" : "Lernmodus für 10 Minuten aktiv");
     } catch (err) {
-      toast(err.message || "Lernmodus konnte nicht geändert werden");
+      toast(err.message || "Lernmodus konnte nicht geändert werden", { kind: "error" });
     }
   });
   $("#debug-toggle").addEventListener("click", () => {
@@ -638,7 +638,7 @@ async function savePassword() {
     return;
   }
   if (newPassword !== repeat) {
-    toast("Die neuen Passwörter stimmen nicht überein");
+    toast("Die neuen Passwörter stimmen nicht überein", { kind: "warning" });
     return;
   }
 
@@ -650,7 +650,7 @@ async function savePassword() {
     showPasswordForm(false);
     toast("Passwort geändert — andere Geräte wurden abgemeldet");
   } catch (err) {
-    toast(err.message || "Passwort konnte nicht geändert werden");
+    toast(err.message || "Passwort konnte nicht geändert werden", { kind: "error" });
   } finally {
     btn.disabled = false;
     btn.textContent = "Speichern";
@@ -673,7 +673,7 @@ async function saveEmail() {
   const email = $("#email-new").value.trim();
   const confirmPassword = $("#email-pw-confirm").value;
   if (!email.includes("@")) {
-    toast("Das sieht nicht nach einer E-Mail-Adresse aus");
+    toast("Das sieht nicht nach einer E-Mail-Adresse aus", { kind: "warning" });
     return;
   }
   if (!confirmPassword) {
@@ -692,7 +692,7 @@ async function saveEmail() {
     renderEmailStatus();
     toast("E-Mail gespeichert — Bestätigungslink verschickt");
   } catch (err) {
-    toast(err.message || "E-Mail konnte nicht gespeichert werden");
+    toast(err.message || "E-Mail konnte nicht gespeichert werden", { kind: "error" });
   } finally {
     btn.disabled = false;
   }

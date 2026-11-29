@@ -780,7 +780,7 @@ async function applyRangeContext(label = null) {
   try {
     const rangeTrip = await buildRangeTrip({ from, to, label: label || "Zeitraum" });
     if (!rangeTrip) {
-      toast("Für diesen Zeitraum fehlen Gerätedaten");
+      toast("Für diesen Zeitraum fehlen Gerätedaten", { kind: "warning" });
       return;
     }
     showRangeOnMap(rangeTrip);
@@ -788,7 +788,7 @@ async function applyRangeContext(label = null) {
     renderTripContexts();
     renderTrips();
   } catch (err) {
-    toast(err.message || "Zeitraum konnte nicht geladen werden");
+    toast(err.message || "Zeitraum konnte nicht geladen werden", { kind: "error" });
   }
 }
 
@@ -1250,27 +1250,9 @@ function renderStatusBar() {
 $("#as-action").addEventListener("click", () => loadData());
 
 /* ---------- Löschen rückgängig machen ---------- */
-const undoBar = el("div.undo-bar#undo-bar");
-$(".screen").appendChild(undoBar);
-let undoTimer = null;
-
+// A toast with "Rückgängig" for 8 s (INT-4 level 1, CMP-TOAST).
 export function offerUndo(message, restore) {
-  clearTimeout(undoTimer);
-  render(undoBar, [
-    el("span", { text: message }),
-    el("button", {
-      text: "Rückgängig",
-      on: {
-        click: () => {
-          clearTimeout(undoTimer);
-          undoBar.classList.remove("show");
-          restore();
-        },
-      },
-    }),
-  ]);
-  undoBar.classList.add("show");
-  undoTimer = setTimeout(() => undoBar.classList.remove("show"), 6000);
+  toast(message, { kind: "success", action: { label: "Rückgängig", run: restore } });
 }
 
 /* ---------- Auf Zustandsänderungen reagieren ---------- */
@@ -1583,7 +1565,9 @@ if (verifyToken) {
       }
       toast("E-Mail bestätigt");
     })
-    .catch((err) => toast(err.message || "Bestätigungslink ungültig oder abgelaufen"));
+    .catch((err) =>
+      toast(err.message || "Bestätigungslink ungültig oder abgelaufen", { kind: "error" }),
+    );
 }
 
 async function starteDaten() {
@@ -1650,7 +1634,9 @@ if (gastToken) {
       sperreTab("logbuch");
       sperreTab("mehr", { ohneBeschriftung: true });
       vehline.textContent = "Link ungültig";
-      toast(err.message || "Dieser Link ist ungültig, abgelaufen oder wurde widerrufen.");
+      toast(err.message || "Dieser Link ist ungültig, abgelaufen oder wurde widerrufen.", {
+        kind: "error",
+      });
     });
 
   // Wie im Eigentümer-Betrieb: Position häufig, volle Route seltener.

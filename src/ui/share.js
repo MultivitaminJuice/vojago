@@ -26,7 +26,7 @@ async function share({ title, text, url }) {
     await navigator.clipboard.writeText(content);
     toast("In die Zwischenablage kopiert");
   } catch {
-    toast("Teilen wird von diesem Browser nicht unterstützt");
+    toast("Teilen wird von diesem Browser nicht unterstützt", { kind: "warning" });
   }
 }
 
@@ -34,7 +34,7 @@ export function sharePlace(place) {
   const lat = Number(place.lat);
   const lon = Number(place.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-    toast("Für diesen Ort fehlen die Koordinaten");
+    toast("Für diesen Ort fehlen die Koordinaten", { kind: "warning" });
     return;
   }
   const url = mapLink(lat, lon);

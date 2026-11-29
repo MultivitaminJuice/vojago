@@ -743,8 +743,6 @@
   /* Gast-Ansicht: Tab bleibt an seinem Platz, wirkt aber inaktiv. */
   .tabbar button.tab-gesperrt { color: var(--color-text-muted); opacity: .35; pointer-events: none; cursor: default; }
 
-  .toast { position: absolute; left: 50%; bottom: 80px; transform: translate(-50%, 20px); z-index: 80; background: var(--color-text); color: var(--color-bg-page); font-size: var(--font-size-small); font-weight: 600; padding: var(--space-3) var(--space-4); border-radius: var(--radius-full); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------- Desktop: volle Fensterfläche, Seitennavigation ---------- */
   @media (min-width: 840px) {
@@ -854,13 +852,6 @@
   input:focus-visible, textarea:focus-visible { outline-offset: 1px; }
 
   /* ---------- Rückgängig-Hinweis ---------- */
-  .undo-bar { position: absolute; left: 50%; bottom: 80px; transform: translate(-50%, 20px); z-index: 85;
-    display: none; align-items: center; gap: var(--space-3); background: var(--color-text); color: var(--color-bg-page);
-    font-size: var(--font-size-small); font-weight: 600; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-full); white-space: nowrap;
-    opacity: 0; transition: opacity .2s, transform .2s; box-shadow: var(--shadow-overlay); }
-  .undo-bar.show { display: flex; opacity: 1; transform: translate(-50%, 0); }
-  .undo-bar button { font: inherit; font-size: var(--font-size-small); font-weight: 700; color: var(--color-text); text-decoration: underline; text-underline-offset: 2px;
-    background: transparent; border: 0; cursor: pointer; padding: 2px var(--space-1); }
 
   /* ---------- Marke als Startseiten-Knopf (N3) ---------- */
   button.brand { border: 0; background: transparent; padding: var(--space-1) var(--space-2); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
@@ -1134,6 +1125,33 @@
   .gate-secondary { display: block; margin: var(--space-2) auto 0; }
   .gate-secondary[hidden] { display: none; }
   #gate-forgot.gate-secondary { margin-top: var(--space-3); }
+
+  /* ---------- Toasts (CMP-TOAST, F-14): phone bottom centre above the tab bar, desktop bottom right ---------- */
+  .toast-stack { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(72px + env(safe-area-inset-bottom)); z-index: var(--z-toast);
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none; }
+  .toast-item { pointer-events: auto; display: flex; align-items: center; gap: var(--space-2); width: max-content; max-width: min(420px, 100%);
+    min-height: var(--size-target); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    background: var(--color-bg-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay); font-size: var(--font-size-small); opacity: 0; transform: translateY(var(--space-2));
+    transition: opacity var(--duration-base) var(--easing-standard), transform var(--duration-base) var(--easing-standard); user-select: text; }
+  .toast-item.show { opacity: 1; transform: none; }
+  .toast-icon { display: grid; place-items: center; flex: none; }
+  .toast-success .toast-icon { color: var(--color-success-text); }
+  .toast-info .toast-icon { color: var(--color-info-text); }
+  .toast-warning .toast-icon { color: var(--color-warning-text); }
+  .toast-error .toast-icon { color: var(--color-danger-text); }
+  .toast-text { flex: 1; min-width: 0; }
+  .toast-action { flex: none; min-height: var(--size-target); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--color-text);
+    font: inherit; font-weight: var(--font-weight-strong); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .toast-close { flex: none; width: var(--size-target); height: var(--size-target); display: grid; place-items: center; border: 0; border-radius: var(--radius-md);
+    background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+  .toast-close:hover { background: var(--color-bg-surface-2); }
+  @media (min-width: 840px) {
+    .toast-stack { left: auto; right: var(--space-6); bottom: var(--space-6); align-items: flex-end; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toast-item { transition: opacity var(--duration-base) linear; transform: none; }
+  }
 
   /* ---------- Als installierte App: volle Höhe, sichere Bereiche ---------- */
   @media (display-mode: standalone) {
