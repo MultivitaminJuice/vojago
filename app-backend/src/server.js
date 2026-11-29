@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { handle } from "../../api/router.js";
 import { D1Shim } from "./d1-shim.js";
 import { R2Shim } from "./r2-shim.js";
-import { createStaticHandler } from "./static.js";
+import { createStaticHandler, injectMapKey } from "./static.js";
 import { createBackup } from "./backup.js";
 import { clientAddress, parseTrustedProxies } from "./client-ip.js";
 import { readCsp, securityHeaders } from "./security-headers.js";
@@ -26,7 +26,10 @@ const PUBLIC_PFAD = process.env.APP_PUBLIC_PATH || join(hier, "..", "..", "publi
 
 const db = new D1Shim(DB_PFAD);
 const fotos = new R2Shim(FOTOS_PFAD);
-const serveStatic = createStaticHandler(PUBLIC_PFAD);
+const serveStatic = createStaticHandler(PUBLIC_PFAD, {
+  // Map tile key from the runtime environment, not from the image (ES-ADR-018 point 6).
+  transformHtml: (html) => injectMapKey(html, process.env.CARTO_API_KEY || ""),
+});
 const CSP = readCsp(join(PUBLIC_PFAD, "csp.txt"));
 if (!CSP) console.error("[app-backend] public/csp.txt missing: no Content-Security-Policy is sent");
 const SECURITY_HEADERS = securityHeaders(CSP);

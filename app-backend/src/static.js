@@ -19,8 +19,31 @@ const TYP_NACH_ENDUNG = {
   ".json": "application/json; charset=utf-8",
 };
 
-export function createStaticHandler(basisVerzeichnis) {
+/** Placeholder in public/index.html that the server fills with the map key at runtime. */
+export const MAP_KEY_META = '<meta name="vojago-carto-key" content="">';
+
+/**
+ * Writes the CARTO map key into the page (ES-ADR-018 point 6: values that should not be baked
+ * into a public image are passed at runtime). The key is a browser key and visible in every
+ * tile URL anyway; it comes from the CARTO_API_KEY variable of the Arcane project.
+ * @param {string} html
+ * @param {string} key
+ */
+export function injectMapKey(html, key) {
+  const safe = String(key || "").replace(/[^A-Za-z0-9_.-]/g, "");
+  return html.replace(MAP_KEY_META, `<meta name="vojago-carto-key" content="${safe}">`);
+}
+
+/**
+ * @param {string} basisVerzeichnis
+ * @param {{ transformHtml?: (html: string) => string }} [options]
+ */
+export function createStaticHandler(basisVerzeichnis, { transformHtml = (html) => html } = {}) {
   const basis = normalize(basisVerzeichnis);
+  const html = (inhalt) =>
+    new Response(transformHtml(inhalt.toString("utf8")), {
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
 
   return async function serveStatic(request) {
     const url = new URL(request.url);
@@ -36,6 +59,7 @@ export function createStaticHandler(basisVerzeichnis) {
       const info = await stat(ziel);
       if (!info.isFile()) throw new Error("kein File");
       const inhalt = await readFile(ziel);
+      if (extname(ziel) === ".html") return html(inhalt);
       const typ = TYP_NACH_ENDUNG[extname(ziel)] || "application/octet-stream";
       return new Response(inhalt, { headers: { "content-type": typ } });
     } catch {
@@ -47,8 +71,7 @@ export function createStaticHandler(basisVerzeichnis) {
       // echtes 404.
       if (!extname(pfadname)) {
         try {
-          const inhalt = await readFile(join(basis, "index.html"));
-          return new Response(inhalt, { headers: { "content-type": "text/html; charset=utf-8" } });
+          return html(await readFile(join(basis, "index.html")));
         } catch {
           /* fällt unten auf 404 durch */
         }

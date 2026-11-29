@@ -167,6 +167,7 @@ const html = `<!doctype html>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="${THEME}">
 <link rel="manifest" href="/manifest.webmanifest">
+<meta name="vojago-carto-key" content="">
 <link rel="icon" href="/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/maplibre-gl.css">

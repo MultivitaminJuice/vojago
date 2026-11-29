@@ -1,9 +1,15 @@
 // Display values of the map (pure, without MapLibre — so they can be tested).
 //
-// CARTO needs a (free) API key for the tiles. It is not in the repository but set
-// from CARTO_API_KEY at build time (see scripts/build-site.mjs and README); after
-// that it is visible in the tile addresses, which is what it is meant for.
-export const CARTO_KEY = typeof __CARTO_API_KEY__ === "string" ? __CARTO_API_KEY__ : "";
+// CARTO needs a (free) API key for the tiles. It is not in the repository. In production
+// the server writes it into <meta name="vojago-carto-key"> from its CARTO_API_KEY variable
+// (app-backend/src/static.js); a local `CARTO_API_KEY=… npm run build` bakes it in instead.
+// Either way it is visible in the tile addresses, which is what it is meant for.
+const BUILD_KEY = typeof __CARTO_API_KEY__ === "string" ? __CARTO_API_KEY__ : "";
+const RUNTIME_KEY =
+  typeof document === "undefined"
+    ? ""
+    : document.querySelector('meta[name="vojago-carto-key"]')?.getAttribute("content") || "";
+export const CARTO_KEY = RUNTIME_KEY || BUILD_KEY;
 
 // Map style (Settings → Appearance): "farbig" = CARTO Voyager (blue water, green
 // woods and parks, clear roads), "dezent" = CARTO Positron (neutral grey).
