@@ -26,6 +26,7 @@ import {
 } from "../api.js";
 import { distanceKm } from "../geo.js";
 import { liveAgeText } from "../live-age.js";
+import { confirmDialog } from "../ui/dialog.js";
 
 // Fixed record id of the guard anchor (api/router.js) — the table still holds
 // older entries from the earlier zone management that do not belong here.
@@ -424,7 +425,7 @@ export function initGuard({ onShowOnMap } = {}) {
   });
 
   const guardSwitch = $("#guard-switch");
-  guardSwitch.addEventListener("click", () => {
+  guardSwitch.addEventListener("click", async () => {
     if (!state.config.demo && !isAdmin()) return; // the switch is disabled for non-admins (renderGuardHero)
     const armed = guardSwitch.getAttribute("aria-checked") !== "true";
     if (state.config.demo) {
@@ -446,9 +447,11 @@ export function initGuard({ onShowOnMap } = {}) {
       const ageMs = Date.now() - Date.parse(state.livePosition.at || "");
       if (
         !(ageMs <= MAX_POSITION_AGE_ARMING_MS) &&
-        !window.confirm(
-          `Die letzte GPS-Meldung ist ${liveAgeText(state.livePosition.at)}. Die Wache würde auf DIESER Position scharf geschaltet, nicht unbedingt dort, wo das Fahrzeug jetzt steht.\n\nTrotzdem scharf schalten?`,
-        )
+        !(await confirmDialog({
+          title: "Wache auf alter Position scharf schalten?",
+          text: `Die letzte GPS-Meldung ist ${liveAgeText(state.livePosition.at)}. Die Wache bewacht diese Position, nicht unbedingt die, an der das Fahrzeug jetzt steht.`,
+          confirmLabel: "Scharf schalten",
+        }))
       ) {
         return;
       }
