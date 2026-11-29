@@ -5,9 +5,8 @@
 //   Gebaut   — Datum des Builds
 //
 // Die Build-Nummer ist die Anzahl der Commits (steigt mit jedem Commit). Sie kommt
-// aus BUILD_NUMBER / BUILD_COMMIT, wenn gesetzt (Docker-Build ohne .git, siehe
-// app-backend/Dockerfile und local/deploy.sh), sonst aus git. Ohne beides
-// (z. B. Portainer-Klon ohne .git) bleibt es beim Inhalts-Hash als Kennung.
+// aus BUILD_NUMBER / BUILD_COMMIT, wenn gesetzt (das CI übergibt sie beim Bauen der
+// Images, ES-ADR-018), sonst aus git. Ohne beides bleibt es beim Inhalts-Hash.
 import { execFileSync } from "node:child_process";
 
 /** "1.0.0" -> "1.0", "1.2.3" -> "1.2.3" (ein abschließendes ".0" entfällt). */

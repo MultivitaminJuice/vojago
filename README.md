@@ -150,18 +150,21 @@ npm run deploy
 ```
 
 It checks that `main` is clean, pushed and green, shows which commits go live,
-asks you to type `deploy`, calls the project's deploy webhook (Arcane: Git sync
-and rebuild) and waits until the app shows the source fingerprint of the new
-commit (More → Status → App → Quellstand). See
-[ADR-003](docs/decisions/ADR-003-deploy-via-arcane.md), which follows the
-cross-project ES-ADR-016 and ES-ADR-017.
+asks you to type `deploy`, calls the project's deploy webhook (Arcane: Git sync,
+pull the new images, redeploy) and waits until the app shows the new version
+(More → Status → App). See [ADR-003](docs/decisions/ADR-003-deploy-via-arcane.md)
+and [ADR-004](docs/decisions/ADR-004-ci-built-images.md), which follow the
+cross-project ES-ADR-016 and ES-ADR-018.
 
 One-time setup:
 
-1. In Arcane: project with Git sync from `main`, automatic sync off, the same
-   compose project name as before (`vojago-server-tracker`) so volume and
-   network keep their names. The repository is public, so no Git token is
+1. In Arcane: project with Git sync from `main`, automatic sync off, "pull
+   images after sync" and "redeploy after sync" on, the same compose project
+   name as before (`vojago-server-tracker`) so volume and network keep their
+   names. The repository and the image packages are public, so no token is
    needed. Create a webhook (System → Webhooks, target `gitops`, action `sync`).
+   Project variables: `CARTO_API_KEY`, `APP_URL`, `TRUSTED_PROXY_IPS`,
+   `VAPID_*`, `TRACKER_ALLOWED_DEVICE_IDS`.
 2. Copy `local.example/deploy.env.example` to `local/deploy.env` and fill it in.
    Use the server's **IP address** in `DEPLOY_WEBHOOK_URL`: plain `http://` is
    accepted only for home-network and Tailscale IP addresses, not for host
@@ -169,8 +172,13 @@ One-time setup:
    the certificate fingerprint for you to check and paste.
 3. Add the webhook token to `local/denylist.txt` so it can never be committed.
 
-Until the project is moved to Arcane, the same script works with the Portainer
-stack webhook in `DEPLOY_WEBHOOK_URL`.
+Production pulls the images the CI publishes for every commit on `main`
+(`ghcr.io/multivitaminjuice/vojago-app` and `-ingest`, tags `<commit>` and
+`main`; ES-ADR-018, [ADR-004](docs/decisions/ADR-004-ci-built-images.md)).
+Deploy only after the CI run for the commit is green, so the `main` image is
+the new one. To roll back, set `IMAGE_TAG=<commit>` in the Arcane project and
+sync; afterwards set it back to `main`. A local build uses
+`docker compose -f docker-compose.yml -f docker-compose.build.yml`.
 
 ## Status
 
@@ -220,8 +228,9 @@ browser console errors.
 The version comes from `package.json` (`1.0.0` is shown as "1.0"). Every build also
 carries a build number — the number of commits — and the short commit hash, shown
 with the build date in the app (More → Status → App), e.g. "Build 142 · a1b2c3d".
-Docker builds have no `.git`, so pass `BUILD_NUMBER` and `BUILD_COMMIT` as build
-arguments (like `CARTO_API_KEY`); without them the app shows a content hash instead.
+The production images are built by the CI, which passes `BUILD_NUMBER` and
+`BUILD_COMMIT` as build arguments (ES-ADR-018); a build without them shows a
+content hash instead. The source fingerprint ("Quellstand") is shown as well.
 
 ## Map tiles
 
@@ -233,10 +242,11 @@ not stored in the repository; set it when building:
 CARTO_API_KEY=your-key npm run build
 ```
 
-Without a key the map shows "API KEY REQUIRED" watermarks. In the Docker stack
-the key is passed as a build argument: set `CARTO_API_KEY` (and optionally
-`APP_URL`) as stack environment variables or in a `.env` next to
-`docker-compose.yml`.
+Without a key the map shows "API KEY REQUIRED" watermarks. In production the
+key is not part of the image: set `CARTO_API_KEY` as a variable of the Arcane
+project, and the server writes it into the page at runtime
+(`app-backend/src/static.js`). It is visible in the tile URLs anyway, so restrict
+it to your domain at CARTO.
 
 ## Running locally
 

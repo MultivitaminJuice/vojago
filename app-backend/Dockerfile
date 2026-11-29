@@ -1,18 +1,11 @@
-# VOJAĜO app-Container (Phase 2) — Web-App + /api/*
-# auf Node, mit api/router.js UNVERÄNDERT aus dem Hauptprojekt.
+# VOJAĜO app container: web app and /api/* on Node (api/router.js via the D1/R2 shims).
 #
-# Braucht den Repo-WURZEL als Build-Kontext (nicht app-backend/ selbst), weil
-# api/, db/schema.sql und (über die erste Stufe) src/+scripts/ außerhalb
-# dieses Verzeichnisses liegen — siehe docker-compose.yml am Repo-Root:
-# "context: .", "dockerfile: app-backend/Dockerfile". Deshalb NICHT mit
-# `docker build app-backend/` bauen, sondern über die Compose-Datei bzw.
-# `docker build -f app-backend/Dockerfile .` vom Repo-Root aus.
+# Build context is the repository root (api/, db/ and the site sources live outside this
+# folder): the CI builds it with `docker buildx build -f app-backend/Dockerfile .`
+# (ES-ADR-018), locally use docker-compose.build.yml.
 #
-# Zwei Stufen: public/ ist ein Build-Ergebnis (npm run build, siehe
-# scripts/build-site.mjs) und bewusst NICHT eingecheckt (.gitignore) — ein
-# frischer Git-Checkout (genau das, was Portainers "Repository"-Build-
-# Methode macht) hat also nie ein fertiges public/ dabei. Erste Stufe baut
-# es, zweite Stufe übernimmt nur das Ergebnis, nicht esbuild/devDependencies.
+# Two stages: public/ is a build result (npm run build, scripts/build-site.mjs) and not in
+# git. The first stage builds it; the second takes only the result, not the dev tools.
 FROM node:22-slim AS site-builder
 WORKDIR /build
 COPY package.json package-lock.json ./
@@ -26,12 +19,10 @@ COPY db ./db
 COPY app-backend ./app-backend
 COPY tracker-backend ./tracker-backend
 COPY docker-compose.yml ./
-# Kartenschlüssel (CARTO) kommt beim Bauen aus der Umgebung, nicht aus dem
-# Quelltext (siehe README, "Map tiles"). Ohne Wert zeigt die Karte Wasserzeichen.
-ARG CARTO_API_KEY=""
-ENV CARTO_API_KEY=${CARTO_API_KEY}
-# Build-Nummer und Commit für die Anzeige in der App (im Image gibt es kein
-# .git, siehe scripts/build-info.mjs). Ohne Werte zeigt die App den Hash.
+# The map tile key is not part of the image: the server writes it into the page at runtime
+# from its CARTO_API_KEY variable (app-backend/src/static.js, ES-ADR-018 point 6).
+# Build number and commit for More → Status → App ("Build 142 · a1b2c3d"); the CI passes
+# them (ES-ADR-018). The image has no .git; without values the app shows a content hash.
 ARG BUILD_NUMBER=""
 ARG BUILD_COMMIT=""
 ENV BUILD_NUMBER=${BUILD_NUMBER} BUILD_COMMIT=${BUILD_COMMIT}

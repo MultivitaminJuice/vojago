@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createStaticHandler } from "./static.js";
+import { MAP_KEY_META, createStaticHandler, injectMapKey } from "./static.js";
 
 function mitVerzeichnis(dateien, pruefung) {
   const dir = mkdtempSync(join(tmpdir(), "static-"));
@@ -39,3 +39,25 @@ test("Static: bekannte Typen und SPA-Rückfall auf index.html", () =>
     assert.match(spa.headers.get("content-type"), /html/);
     assert.equal((await hole(h, "/fehlt.png")).status, 404);
   }));
+
+test("injectMapKey writes a sanitised key into the placeholder", () => {
+  const page = `<head>${MAP_KEY_META}</head>`;
+  assert.match(injectMapKey(page, "abc-123_X"), /content="abc-123_X"/);
+  assert.match(injectMapKey(page, '"><script>x</script>'), /content="scriptxscript"/);
+  assert.equal(injectMapKey(page, ""), page);
+});
+
+test("HTML responses go through transformHtml, other files do not", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "static-key-"));
+  try {
+    writeFileSync(join(dir, "index.html"), `<head>${MAP_KEY_META}</head>`);
+    writeFileSync(join(dir, "app.js"), MAP_KEY_META);
+    const serve = createStaticHandler(dir, { transformHtml: (html) => injectMapKey(html, "k1") });
+    const get = (path) => serve(new Request(`http://localhost${path}`)).then((r) => r.text());
+    assert.match(await get("/"), /content="k1"/);
+    assert.match(await get("/share/abc"), /content="k1"/, "SPA fallback");
+    assert.equal(await get("/app.js"), MAP_KEY_META);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,22 @@
+# Build the images from this checkout instead of pulling them (local work and the CI check).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
+#
+# The CI publishes the production images itself (.github/workflows/ci.yml, ES-ADR-018).
+# Both Dockerfiles use the repository root as build context: the app image needs api/, db/
+# and the site build; the ingest image needs api/lib.js and src/overnight-rules.js.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: app-backend/Dockerfile
+      args:
+        # "Build 142 · a1b2c3d" in More → Status → App; without values the app shows a hash.
+        BUILD_NUMBER: ${BUILD_NUMBER:-}
+        BUILD_COMMIT: ${BUILD_COMMIT:-}
+
+  ingest:
+    build:
+      context: .
+      dockerfile: tracker-backend/Dockerfile

@@ -24,7 +24,7 @@ export function parseEnvFile(text) {
 /**
  * The "Build" row of the delivered page (More → Status → App, src/shell.html). It shows
  * "number · commit" when the build got BUILD_NUMBER/BUILD_COMMIT, otherwise only a content
- * identifier (Portainer CE does not pass webhook parameters to the build). The label changes
+ * identifier (a build without these arguments, e.g. a local one). The label changes
  * with every new build either way. Returns null when the page has no Build row.
  * @param {string} html
  * @returns {{ label: string, number: number | null, commit: string | null, source: string | null } | null}
