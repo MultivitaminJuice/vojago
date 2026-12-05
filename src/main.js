@@ -947,6 +947,12 @@ $$("#range-picker [data-range-preset]").forEach((button) => {
 $("#range-apply")?.addEventListener("click", () => applyRangeContext());
 
 const screen = $(".screen");
+// .screen is overflow: hidden and must never scroll, but the browser still scrolls it to
+// reveal a focused element (e.g. one in a sheet below the screen). The user cannot scroll it
+// back, and the shift moves the map controls away and puts gestures on the wrong places.
+screen?.addEventListener("scroll", () => {
+  if (screen.scrollTop || screen.scrollLeft) screen.scrollTo(0, 0);
+});
 const navToggle = $("#nav-toggle");
 const navCollapsedKey = "vojago.navCollapsed";
 const mapContextBar = $(".map-context-bar");

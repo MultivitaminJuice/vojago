@@ -76,7 +76,9 @@ export function confirmDialog({
     dialog.addEventListener("close", () => {
       dialog.remove();
       open = null;
-      if (trigger?.isConnected) trigger.focus();
+      // preventScroll: the trigger may sit in a sheet that is closing; scrolling it into
+      // view would shift the overflow-hidden .screen.
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
       resolve(result);
     });
 

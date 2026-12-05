@@ -670,8 +670,10 @@
   .toggle-row .tl div { font-size: var(--font-size-small); color: var(--color-text-secondary); margin-top: 1px; }
   .debug-note { margin: 2px 0 var(--space-3); color: var(--color-text-secondary); font-size: var(--font-size-small); line-height: 1.4; }
 
-  .sheet { position: absolute; inset: 0; z-index: 50; background: var(--color-bg-page); display: flex; flex-direction: column; transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.7,.2,1); }
-  .sheet.show { transform: none; }
+  /* A closed sheet is invisible once it has slid out: nothing in it can take focus, which would
+     make the browser scroll the overflow-hidden .screen and shift the whole app. */
+  .sheet { position: absolute; inset: 0; z-index: 50; background: var(--color-bg-page); display: flex; flex-direction: column; transform: translateY(100%); visibility: hidden; transition: transform .28s cubic-bezier(.2,.7,.2,1), visibility 0s linear .28s; }
+  .sheet.show { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.7,.2,1), visibility 0s; }
   /* Die Detailansicht liegt über der ganzen Fläche — also auch unter der
      Statusleiste des Geräts. Ohne diesen Abstand säße der Zurück-Pfeil dort
      und ließe sich nicht antippen. */
