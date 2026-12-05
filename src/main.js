@@ -45,6 +45,7 @@ import {
 import { startGuestView, showGuestTrip, loadGuestLivePosition, loadGuestRoute } from "./guest.js";
 import { weatherLine } from "./store.js";
 import { distanceKm } from "./geo.js";
+import { appHeight } from "./app-height.js";
 import { hasUnsavedChanges, mayLeave } from "./ui/dirty-guard.js";
 import * as mapview from "./mapview.js";
 import { createSheet, wireEscape } from "./ui/sheets.js";
@@ -154,13 +155,15 @@ function messeHoehe() {
   const screenH = window.screen?.height || 0;
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const tastaturOffen = vv && inner && vv < inner - 120;
-  const basis = tastaturOffen ? vv : Math.max(vv, inner, client);
-  // iOS-PWAs mit transparenter Statusleiste melden teils nur den Bereich unter
-  // der Statusleiste als Viewport. Der Screenshot/Displaybereich ist dann um
-  // die obere Safe-Area hoeher; `screen.height` liefert diese volle CSS-Hoehe.
-  const hoehe =
-    !tastaturOffen && standalone && screenH > basis && screenH - basis < 160 ? screenH : basis;
+  const touch = (navigator.maxTouchPoints || 0) > 0;
+  const { height: hoehe, keyboard: tastaturOffen } = appHeight({
+    vv,
+    inner,
+    client,
+    screenH,
+    standalone,
+    touch,
+  });
   if (!hoehe) return;
   // UI-4 exception: measured viewport height.
   document.documentElement.style.setProperty("--app-h", `${Math.ceil(hoehe)}px`);
@@ -170,6 +173,7 @@ function messeHoehe() {
     client,
     screenH,
     standalone,
+    touch,
     applied: Math.ceil(hoehe),
     keyboard: tastaturOffen,
   });
